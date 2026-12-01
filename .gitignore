@@ -1,0 +1,29 @@
+# Large binaries and device-private material — never commit
+*.img
+*.bin
+*.tar
+*.tar.md5
+*.zip
+*.gz
+*.lz4
+*.dtb
+*.elf
+*.so
+*.apk
+*.o
+*.a
+
+artifacts/
+build/
+out/
+device/
+vendor/
+kernel/
+firmware/
+backups/
+*.log
+
+# Local tooling noise
+__pycache__/
+*.pyc
+.DS_Store
