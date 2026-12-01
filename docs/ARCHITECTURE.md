@@ -47,6 +47,15 @@ persist or firmware image is ever copied into an xUI image. The donor is a
   be solved in the thin bridge layer, which is the dominant risk (see
   `docs/VENDOR_COMPATIBILITY.md`).
 
+## Vendor source decision (2026-12-01)
+
+See `docs/THREE_WAY_VENDOR_MATRIX.md`. TreeUI+ 0.9.5 (Android 11, sepolicy 30.0,
+VNDK APEX, M30 overlays) is the **best available static vendor foundation**, but
+it is S20-derived and must be used as a reference/patch set, not copied blindly.
+The installed BL8 vendor remains the authoritative hardware baseline and is not
+yet obtained; preferred end state is BL8 vendor + TreeUI M30 adaptation patches.
+No vendor currently satisfies the Android 15 VINTF matrix (best: 2/83 matches).
+
 ## Build flavours (unchanged intent, new inputs)
 
 1. **`xui-boot-probe`** — original M30 kernel + original DTBD + original ramdisk

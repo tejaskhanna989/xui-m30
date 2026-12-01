@@ -17,6 +17,7 @@ no xUI file, branch, artifact or backup touches it.
 | --- | --- |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Proposed xUI architecture and donor strategy |
 | [docs/VENDOR_COMPATIBILITY.md](docs/VENDOR_COMPATIBILITY.md) | Vendor-first VINTF, HAL, SELinux and linker compatibility |
+| [docs/THREE_WAY_VENDOR_MATRIX.md](docs/THREE_WAY_VENDOR_MATRIX.md) | BL1 vs installed BL8 vs TreeUI+ vendor decision |
 | [docs/SMALLEST_BOOT_EXPERIMENT.md](docs/SMALLEST_BOOT_EXPERIMENT.md) | Smallest safe boot experiment and gates |
 | [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md) | Exynos 7904 / boot-chain / partition compatibility assessment |
 | [docs/TWO_DAY_PLAN.md](docs/TWO_DAY_PLAN.md) | Prioritized 48-hour implementation plan |

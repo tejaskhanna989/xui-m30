@@ -116,18 +116,26 @@ def check_versions(req, prov):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--manifest", required=True)
+    ap.add_argument("--manifest", required=True, action="append",
+                    help="device manifest; repeat for VINTF manifest fragments")
     ap.add_argument("--matrix", required=True)
     ap.add_argument("--out")
     args = ap.parse_args()
 
-    mroot, hals = load_manifest(args.manifest)
+    mroot, hals = load_manifest(args.manifest[0])
+    for extra in args.manifest[1:]:
+        _, extra_hals = load_manifest(extra)
+        for key, rec in extra_hals.items():
+            dst = hals.setdefault(key, {"versions": [], "instances": set()})
+            dst["versions"].extend(rec["versions"])
+            dst["instances"].update(rec["instances"])
     froot, reqs = load_matrix(args.matrix)
 
     lines = []
-    lines.append("# VINTF comparison — M30 device manifest vs Android 15 framework matrix\n")
-    lines.append(f"- Device manifest: `{args.manifest}` "
-                 f"(type={mroot.get('type')}, version={mroot.get('version')})")
+    lines.append("# VINTF comparison — device manifest vs framework compatibility matrix\n")
+    lines.append(f"- Device manifests: {len(args.manifest)} file(s): "
+                 + ", ".join(f"`{p}`" for p in args.manifest)
+                 + f" (root type={mroot.get('type')}, version={mroot.get('version')})")
     lines.append(f"- Framework matrix: `{args.matrix}` "
                  f"(type={froot.get('type')}, level={froot.get('level')})")
     lines.append(f"- Device HAL declarations: **{len(hals)}**; matrix HAL entries: **{len(reqs)}**")

@@ -56,6 +56,19 @@ Temporary (outside git): `/tmp/xui-vendor.img.lz4` SHA256
 `/tmp/xui-vendor.raw` SHA256 `56ca6e37ab5b5c2a9c5b3e771e35b78945423db9853992de4a7d029776e93dfe`
 (496 MiB ext4). All read from the ASBA reference archive; **not** the installed BL8 vendor.
 
+## TreeUI+ 0.9.5 BETA source (remote, range-read only)
+
+| Item | Value |
+| --- | --- |
+| Release | TreeUI+ 0.9.5 BETA, XDA M30 thread `4264875`, 2021-04-20, VDavid003 |
+| Android base | One UI 3.1 / Android 11, S20 `G980FXXS6DUBA` (from `vendor/build.prop`) |
+| Archive | Google Drive file `1VcSYYrXE9XUsdSqF8V28SKtiKobd7m5K`, `Content-Length: 2,029,499,724`, `Accept-Ranges: bytes` |
+| Full-archive SHA256 | **NOT computed** (streaming hash timed out); no hash invented |
+| Archive entries | 10,523 (enumerated from remote ZIP central directory) |
+| Extracted text files | `evidence/treeui/` — VINTF root + 15 fragments, build.prop, policy version, `vendor_sepolicy.cil`, fstab, init rc, updater-script; SHA256 in `evidence/treeui/SHA256SUMS` |
+| Inventory | `evidence/treeui/central-directory-inventory.txt` (2,105 vendor/device/boot/META-INF entries) |
+| Comparisons | `evidence/TREEUI_VINTF_COMPARISON.md` (vs AOSP 15), `evidence/TREEUI_SELF_VINTF.md` (vs One UI 3.1 framework) |
+
 ## Still to acquire
 
 - [ ] Current firmware `M305FDDU8CVK1` AP/**vendor** (critical: re-run VINTF analysis on installed vendor)

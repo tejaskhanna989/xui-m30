@@ -84,6 +84,46 @@ hypotheses are separated explicitly. No claim of functionality without a test.
 - HIDL→AIDL wrappers and a 27→35 sepolicy mapping are theoretically possible but
   large; none prototyped.
 
+## 2026-12-01 — three-way vendor investigation (offline, range-read only)
+
+**Observed**
+- Located TreeUI+ 0.9.5 BETA M30 port on XDA (thread `4264875`, VDavid003, 2021-04-20):
+  One UI 3.1 / Android 11, S20 base `G980FXXS6DUBA`, "Android 11 vendor (Full vndk)".
+  ROM+VENDOR zip on Google Drive `1VcSYYrXE9XUsdSqF8V28SKtiKobd7m5K`, 2,029,499,724 B,
+  supports `Accept-Ranges: bytes`.
+- Remote ZIP central directory enumerated (10,523 entries) using HTTP Range
+  requests (`scripts/remote_zip_extract.py`); extracted 15 text files to
+  `evidence/treeui/` (manifest root + 15 fragments, build.prop, sepolicy version,
+  `vendor_sepolicy.cil`, fstab, init rc, updater-script).
+- TreeUI vendor facts from extracted files:
+  - `ro.vendor.build.version.release=11`, `sdk=30`, `first_api_level=29`
+  - fingerprint S20 `G980FXXS6DUBA` → **vendor is S20-derived, not stock M30**
+  - `plat_sepolicy_vers.txt` = **30.0** (vs BL1 27.0)
+  - VINTF manifest version 2.0, `target-level=3`, 39 root HALs + 15 fragments
+  - VNDK: `com.android.vndk.current.apex` 114 MB in system; `vendor/lib/vndk/`,
+    `vendor/lib64/vndk/` present
+  - Linkerconfig: `/system/bin/linkerconfig`, `system/linkerconfig/` dir
+  - 110 M30-specific files under `device/m30/vendor/` (fstab `exynos7904`,
+    `init.exynos7885.rc`, audio mixer, GNSS, Wi-Fi blobs) + `device/newhwc/`
+    GPU/HWC/gralloc applied by updater for `M305`
+- VINTF comparisons (merged fragments):
+  - vs AOSP Android 15 matrix: **2 MATCH** (`light` AIDL 2.0, `power` AIDL 5.0),
+    21 FORMAT-HIDL, 60 MISSING
+  - vs TreeUI's own One UI 3.1 framework matrix: 43 MATCH, 30 MISSING, 2 VERSION
+- BL1 vendor: Android 8.1, API 27, sepolicy 27.0, VNDK 0.0.0, 0 AOSP 15 matches
+- Installed BL8 vendor: **NOT OBTAINED** — no firmware dump, no build.prop,
+  no manifest. Row left blank; no values invented.
+- Three-way matrix written to `docs/THREE_WAY_VENDOR_MATRIX.md` with recommendation:
+  TreeUI vendor is the best *static* foundation but must be used as a
+  reference/patch set; installed BL8 vendor remains the authoritative hardware
+  baseline and is not yet available.
+
+**Hypotheses (not proven)**
+- Installed BL8 vendor is likely Android 11 / One UI 3.1 generation (device was
+  updated to BL8), which would place it closer to TreeUI's generation; but this
+  is unverified.
+- TreeUI's reported non-working features (Samsung camera, face unlock, VoLTE)
+  reflect S20 vendor mismatches and would carry forward if copied blindly.
+
 **Not done**
-- No xUI build, no donor firmware download, no device connection, no flash,
-  no boot test. No physical operation authorized or performed.
+- No xUI build, no donor firmware download, no device connection, no flash, no boot test. No physical operation authorized or performed.
