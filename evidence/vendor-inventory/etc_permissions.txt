@@ -1,0 +1,20 @@
+    310   40755 (2)      0   2000    4096 31-Dec-2008 20:30 .
+    226   40755 (2)      0   2000    4096 31-Dec-2008 20:30 ..
+    311  100644 (1)      0      0    1052 31-Dec-2008 20:30 android.hardware.camera.flash-autofocus.xml
+    312  100644 (1)      0      0     877 31-Dec-2008 20:30 android.hardware.camera.front.xml
+    313  100644 (1)      0      0     877 31-Dec-2008 20:30 android.hardware.camera.xml
+    314  100644 (1)      0      0     942 31-Dec-2008 20:30 android.hardware.location.gps.xml
+    315  100644 (1)      0      0     870 31-Dec-2008 20:30 android.hardware.opengles.aep.xml
+    316  100644 (1)      0      0     824 31-Dec-2008 20:30 android.hardware.sensor.accelerometer.xml
+    317  100644 (1)      0      0     804 31-Dec-2008 20:30 android.hardware.sensor.compass.xml
+    318  100644 (1)      0      0     806 31-Dec-2008 20:30 android.hardware.sensor.gyroscope.xml
+    319  100644 (1)      0      0     881 31-Dec-2008 20:30 android.hardware.telephony.gsm.xml
+    320  100644 (1)      0      0    1144 31-Dec-2008 20:30 android.hardware.touchscreen.multitouch.jazzhand.xml
+    321  100644 (1)      0      0     975 31-Dec-2008 20:30 android.hardware.usb.accessory.xml
+    322  100644 (1)      0      0     868 31-Dec-2008 20:30 android.hardware.usb.host.xml
+    323  100644 (1)      0      0     865 31-Dec-2008 20:30 android.hardware.vulkan.level.xml
+    324  100644 (1)      0      0     904 31-Dec-2008 20:30 android.hardware.vulkan.version.xml
+    325  100644 (1)      0      0     843 31-Dec-2008 20:30 android.hardware.wifi.direct.xml
+    326  100644 (1)      0      0     829 31-Dec-2008 20:30 android.hardware.wifi.xml
+    327  100644 (1)      0      0    4714 31-Dec-2008 20:30 handheld_core_hardware.xml
+

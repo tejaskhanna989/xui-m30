@@ -1,0 +1,4 @@
+    445   40755 (2)      0   2000    4096 31-Dec-2008 20:30 .
+      2   40755 (2)      0      0    4096  1-Jan-1970 05:30 ..
+    446  100644 (1)      0      0    7150 31-Dec-2008 20:30 vendor.samsung.hardware.biometrics.fingerprint-V2.1-java.jar
+

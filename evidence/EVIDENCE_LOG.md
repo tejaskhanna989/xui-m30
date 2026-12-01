@@ -51,5 +51,39 @@ hypotheses are separated explicitly. No claim of functionality without a test.
 - Report written to `evidence/BOOT_IMAGE_ANALYSIS.md` +
   `evidence/boot-image-preserved.json`.
 
+## 2026-12-01 — vendor-first VINTF/SELinux investigation (offline)
+
+**Observed**
+- Architecture updated: original M30 vendor/kernel/DTBD/bootloader/firmware are
+  retained; One UI 7 donor contributes SYSTEM/framework only (`docs/ARCHITECTURE.md`).
+- Streamed `vendor.img.lz4` (155,338,349 B, SHA256 `c652f6d8…97c`) from the ASBA
+  AP tar inside the Trash firmware zip; decompressed to sparse image, converted
+  with `simg2img` to 496 MiB ext4 (SHA256 `56ca6e37…93dfe`). No device involved.
+- Extracted `/manifest.xml` (11,402 B, SHA256 `ac8cfe52…451`, type=device, 37
+  HIDL HALs), `/compatibility_matrix.xml` (2,389 B, SHA256 `4a11db4c…3be`,
+  type=device, 10 HIDL framework requirements, VNDK `0.0.0`) and `/build.prop`
+  (SHA256 `813e217d…37a6`).
+- `build.prop`: `ro.product.first_api_level=27`, fingerprint
+  `samsung/m30ltedd/m30lte:8.1.0/M1AJQ/M305FDDU1ASBA:user/release-keys`;
+  legacy labels `universal7885`/`exynos7885` while kernel fstab says
+  `exynos7904` — recorded, not adopted as device identity.
+- `/etc/selinux/plat_sepolicy_vers.txt` = `27.0` (SHA256 `7b01c549…56a`);
+  vendor has `nonplat_sepolicy.cil`, `precompiled_sepolicy`, `nonplat_*` contexts.
+  No `ld.config.txt`/`linkerconfig.xml` found; `public.libraries.txt` has 39 libs.
+- Fetched AOSP Android 15 framework compatibility matrix level `202404`
+  (SHA256 `ce02e4a0…0eb`): 82 AIDL HALs + 1 native mapper 5.0, no HIDL entries,
+  no `optional` attributes.
+- `scripts/vintf_compare.py` → `evidence/VINTF_COMPARISON.md`: **0 direct matches,
+  18 FORMAT-HIDL, 65 MISSING**.
+- Findings documented in `docs/VENDOR_COMPATIBILITY.md` and
+  `docs/SMALLEST_BOOT_EXPERIMENT.md`.
+
+**Hypotheses (not proven)**
+- Installed BL8 vendor may be newer than ASBA/API 27; gap counts could improve.
+  Unverified until that firmware is acquired.
+- HIDL→AIDL wrappers and a 27→35 sepolicy mapping are theoretically possible but
+  large; none prototyped.
+
 **Not done**
-- No xUI build, no firmware download, no device connection, no flash, no boot test.
+- No xUI build, no donor firmware download, no device connection, no flash,
+  no boot test. No physical operation authorized or performed.

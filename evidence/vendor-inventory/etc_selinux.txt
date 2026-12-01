@@ -1,0 +1,15 @@
+    339   40755 (2)      0   2000    4096 31-Dec-2008 20:30 .
+    226   40755 (2)      0   2000    4096 31-Dec-2008 20:30 ..
+    340   40755 (2)      0   2000    4096 31-Dec-2008 20:30 apm
+    342  100644 (1)      0      0   53865 31-Dec-2008 20:30 nonplat_file_contexts
+    343  100644 (1)      0      0    1834 31-Dec-2008 20:30 nonplat_hwservice_contexts
+    344  100644 (1)      0      0   267354 31-Dec-2008 20:30 nonplat_mac_permissions.xml
+    345  100644 (1)      0      0    7048 31-Dec-2008 20:30 nonplat_property_contexts
+    346  100644 (1)      0      0    8084 31-Dec-2008 20:30 nonplat_seapp_contexts
+    347  100644 (1)      0      0   1431044 31-Dec-2008 20:30 nonplat_sepolicy.cil
+    348  100644 (1)      0      0       0 31-Dec-2008 20:30 nonplat_service_contexts
+    349  100644 (1)      0      0       5 31-Dec-2008 20:30 plat_sepolicy_vers.txt
+    350  100644 (1)      0      0   550021 31-Dec-2008 20:30 precompiled_sepolicy
+    351  100644 (1)      0      0      65 31-Dec-2008 20:30 precompiled_sepolicy.plat_and_mapping.sha256
+    352  100644 (1)      0      0     289 31-Dec-2008 20:30 vndservice_contexts
+

@@ -1,91 +1,81 @@
-# Proposed xUI architecture and donor strategy
+# Proposed xUI architecture — vendor-first (updated 2026-12-01)
 
-## Objective decomposition
+## Update summary
 
-A "bootable One UI 7-based build" requires all of the following to succeed:
+The architecture has been changed from "donor supplies system + interface layer"
+to **vendor-first**: the original Galaxy M30 `vendor` partition and its
+proprietary HALs are the hardware implementation baseline and are **retained**.
+The One UI 7 donor supplies **SYSTEM/framework only**. Nothing from the donor
+`vendor` is used.
 
-1. **S-Boot handoff** — a well-formed Android boot image (kernel + ramdisk + appended DTB).
-2. **Kernel boot** — Exynos 7904 kernel from the M30, with working eMMC/DM-verity path.
-3. **Root mount** — `system`, `vendor`, `product`/`odm` mapped correctly for this
-   non-dynamic-partition device.
-4. **Vendor compatibility** — M30 HALs satisfy the donor system's VINTF requirements.
-5. **Framework start** — One UI 7 `system_server` reaches a usable state.
-
-Layers 1–3 are the **bootability milestone**; layers 4–5 define whether the result
-can honestly be called One UI 7.
-
-## Layer model
+## Layer model (authoritative)
 
 ```
-┌─────────────────────────────────────────────────────────┐
-│ One UI 7 system layer (DONOR)                           │
-│ system/, framework, apps, One UI 7 resources            │
-│ Android 15 / API 35                                     │
-├─────────────────────────────────────────────────────────┤
-│ Treble interface layer (MISMATCH RISK — see COMPATIBILITY)│
-│ VINTF manifests, HIDL/AIDL HALs, sepolicy, fstab        │
-├─────────────────────────────────────────────────────────┤
-│ Hardware layer (M30 — MUST stay device-specific)        │
-│ stock S-Boot, M30 kernel + DTB/dtbo, vendor blobs,      │
-│ modem / persist / fsg / fsc, OrangeFox recovery         │
-└─────────────────────────────────────────────────────────┘
+┌─────────────────────────────────────────────────────────────┐
+│ SYSTEM (DONOR — One UI 7, Android 15)                       │
+│ system/ framework/ apps/ One UI 7 resources                 │
+│ Replaces only the M30 system partition.                     │
+├─────────────────────────────────────────────────────────────┤
+│ COMPATIBILITY BRIDGE (xUI-authored, smallest possible)      │
+│ VINTF shims, HIDL↔AIDL adapters where feasible, linker      │
+│ namespace config, sepolicy mapping, fstab adaptation        │
+│ This is the only layer allowed to be invented.              │
+├─────────────────────────────────────────────────────────────┤
+│ VENDOR (ORIGINAL M30 — RETAINED, NEVER REPLACED)             │
+│ proprietary HALs, Samsung/Exynos blobs, firmware,           │
+│ VINTF manifest, nonplat sepolicy, public.libraries.txt      │
+├─────────────────────────────────────────────────────────────┤
+│ KERNEL / DT / BOOT (ORIGINAL M30 — RETAINED)                 │
+│ Linux 4.4.177, Samsung DTBD container, S-Boot, dtbo         │
+├─────────────────────────────────────────────────────────────┤
+│ DEVICE FIRMWARE (ORIGINAL M30 — RETAINED)                   │
+│ bootloader, modem, persist, EFS/CPEFS, fsg/fsc              │
+└─────────────────────────────────────────────────────────────┘
 ```
 
-**Rule:** never replace the hardware layer with donor files. The donor contributes
-system-side code only. Device identity, DTB, dtbo, modem and calibration stay M30.
+**Hard rule:** no A55 (or other donor) `vendor`, kernel, DTB, dtbo, modem,
+persist or firmware image is ever copied into an xUI image. The donor is a
+**system-only** source.
 
-## Donor selection
+## Why this shape
 
-No Exynos 7904 device ever shipped One UI 7, so an exact-platform donor does not
-exist. Selection criteria, in order:
+- Retaining the original vendor keeps camera, RIL, Wi-Fi, fingerprint, GPU/HWC
+  and other proprietary functionality tied to the silicon they were built for.
+- Replacing vendor with an A55 vendor would break almost all hardware on an
+  Exynos 7904 board and is explicitly no longer the strategy.
+- The cost is that all Android 15 ↔ Android 8.1 vendor compatibility work must
+  be solved in the thin bridge layer, which is the dominant risk (see
+  `docs/VENDOR_COMPATIBILITY.md`).
 
-1. Android 15 / One UI 7 firmware availability.
-2. 1080 × 2340 panel (matches M30 exactly).
-3. Exynos vendor stack (closer HAL behaviour than Qualcomm).
-4. arm64, non-dynamic-partition compatibility where possible.
+## Build flavours (unchanged intent, new inputs)
 
-| Candidate | SoC | Panel | One UI 7 | Score |
-| --- | --- | --- | --- | --- |
-| Galaxy A55 5G `SM-A556B` | Exynos 1480 | 1080×2340 | yes | **primary** |
-| Galaxy S24 `SM-S921B` | Exynos 2400 | 1080×2340 | yes | secondary / diff |
-| Galaxy A35 `SM-A356B` | Exynos 1380 | 1080×2340 | yes | secondary / diff |
-| Galaxy S25 `SM-S931B` | Exynos 2500 | 1440×3120 | yes | poor panel/size match |
-| Galaxy A30 `SM-A305F` | Exynos 7904 | 1080×2340 | **no** (One UI ≤3.1) | SoC match, no usable base |
+1. **`xui-boot-probe`** — original M30 kernel + original DTBD + original ramdisk
+   with only a diagnostic `init`. Proves boot-chain/kernel handoff, no system
+   change, no vendor change.
+2. **`xui-full`** — One UI 7 donor SYSTEM + original M30 VENDOR/KERNEL/DT +
+   compatibility bridge. This is the actual framework-only port.
 
-**Primary donor: One UI 7 firmware for `SM-A556B` (Galaxy A55 5G).**
-Rationale: exact panel match, Exynos lineage, publicly distributed firmware.
-Fallback donor: `SM-S921B` (S24), used only for differential analysis if the A55
-build proves unsuitable. Donor Android build ID, security patch and CSC must be
-recorded before any extraction (not yet done — **unverified**).
+## Donor strategy
 
-## Hardware base
+- Primary system donor: One UI 7 firmware for `SM-A556B` (Galaxy A55 5G),
+  Android 15, 1080×2340 panel match. **SYSTEM/framework only.**
+- Secondary donors (`SM-S921B`, `SM-A356B`) for differential system analysis.
+- Donor build ID, CSC and checksums must be recorded before extraction.
 
-`SM-M305F / M305FDDU8CVK1` (bootloader rev 8) is the only acceptable hardware
-base. The local `ASBA` (BL1, 2019) package is a **documentation reference only**:
-Samsung anti-rollback prevents downgrading the bootloader, and its vendor blobs
-are two Android generations older than the device's installed firmware.
+## Evidence status of the bridge
 
-Required from the hardware base:
-- `boot.img` (current, hash verified on device), including the correct appended DTB
-- `dtbo.img` / DTB overlays
-- `vendor`, `odm`, `product`, `firmware`, `persist`, `modemst1/2`, `fsg`, `fsc`
-- M30 kernel source from Samsung Open Source (matching `M305FDDU8CVK1`)
+The bridge is **currently blocked**, not merely unfinished:
+- Vendor manifest declares 37 HIDL HALs; Android 15's framework matrix
+  (level 202404) lists 82 AIDL HALs + native mapper 5.0 → **0 direct matches**.
+- Vendor `plat_sepolicy_vers.txt` = `27.0`; platform policy is level 35.
+- Vendor uses `public.libraries.txt` (pre-Android 10 linker) and
+  `VNDK 0.0.0`; no `linkerconfig.xml` present.
 
-## Two build flavours
+See `docs/VENDOR_COMPATIBILITY.md` for the full matrix and shim options.
 
-1. **`xui-boot-probe`** — stock M30 kernel + valid DTB + minimal ramdisk.
-   Purpose: prove layers 1–3 and settle the S-Boot question. This is *not* xUI and
-   will never be presented as such.
-2. **`xui-full`** — donor One UI 7 system + M30 hardware layer.
-   Purpose: the actual port. Blocked until the VINTF/vendor gap is characterized.
+## Reproducibility rules
 
-Both are built in GitHub Actions where possible; only tiny inspection artifacts
-are kept locally (~5 GB free disk at project start).
-
-## Build/reproducibility rules
-
-- Every downloaded archive is recorded with source URL, CSC, build ID and SHA256.
-- Every produced image gets a SHA256 and a manifest of inputs.
-- CI logs are downloaded as text artifacts; full source trees stay in the runner.
-- Version tags: `xui-0.1-boot-probe`, `xui-0.2-system-attempt`, etc.
-- No cosmetic work (themes, icons, boot animation) before a boot result exists.
+- Every archive: source URL, build ID/CSC, SHA256 in `evidence/INVENTORY.md`.
+- Every image: input manifest + SHA256.
+- CI for real builds; local disk only for text/small extracted files.
+- No cosmetic work before a boot result exists.

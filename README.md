@@ -16,6 +16,8 @@ no xUI file, branch, artifact or backup touches it.
 | Document | Purpose |
 | --- | --- |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Proposed xUI architecture and donor strategy |
+| [docs/VENDOR_COMPATIBILITY.md](docs/VENDOR_COMPATIBILITY.md) | Vendor-first VINTF, HAL, SELinux and linker compatibility |
+| [docs/SMALLEST_BOOT_EXPERIMENT.md](docs/SMALLEST_BOOT_EXPERIMENT.md) | Smallest safe boot experiment and gates |
 | [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md) | Exynos 7904 / boot-chain / partition compatibility assessment |
 | [docs/TWO_DAY_PLAN.md](docs/TWO_DAY_PLAN.md) | Prioritized 48-hour implementation plan |
 | [docs/DEVICE_PROFILE.md](docs/DEVICE_PROFILE.md) | Verified device facts and evidence sources |
