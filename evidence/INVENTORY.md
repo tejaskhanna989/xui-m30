@@ -32,6 +32,13 @@ Archive contents (from `unzip -l`, 5 entries, 3,443,600,297 B uncompressed):
 
 Multiple BOOT hashes exist → **verify on device before any flash**.
 
+## Analysis products (text only, safe to commit)
+
+- `evidence/boot-image-preserved.json` — machine-readable header/ramdisk/DTB report
+- `evidence/BOOT_IMAGE_ANALYSIS.md` — human-readable findings (kernel 4.4.177,
+  fstab, DTBD container)
+- `/tmp/xui-ramdisk.cpio` — temporary extracted ramdisk (2,057,216 B, outside git)
+
 ## Still to acquire
 
 - [ ] Current firmware `M305FDDU8CVK1` (full or at least AP/boot/vendor metadata)

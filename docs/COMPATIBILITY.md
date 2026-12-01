@@ -20,8 +20,8 @@ layer-4 blockers, and produce an initial xUI image if static checks permit.*
 | --- | --- | --- | --- |
 | 1 | No One UI 7 firmware for Exynos 7904 / M30 | **BLOCKER** for full port | M30's official line ended at One UI 3.1 generation (UNVERIFIED exact build); donor must be from a different SoC. |
 | 2 | Android 15 system vs Android 9/11 vendor | **HIGH** | Donor is Android 15; installed M30 firmware is BL8, likely Android 11 (UNVERIFIED). Treble allows some backward vendor compatibility, but Samsung system images use vendor-specific extensions. Needs VINTF manifest diff. |
-| 3 | Static vs dynamic partitions | **HIGH** | M30 uses fixed partitions (BOOT = mmcblk0p12, 32 MiB). Modern One UI 7 devices commonly use `super`/dynamic partitions. Donor `fstab`/`super` layout will not map directly. UNVERIFIED for chosen donor. |
-| 4 | Kernel generation | **HIGH** | Android 15-era vendor expectations (GKI 2.0, newer DMABUF/ION, scheduler/SELinux hooks) vs the M30's older 4.x kernel. Exact version to be read from the current `boot.img`. |
+| 3 | Static vs dynamic partitions | **HIGH** | **Verified from `fstab.exynos7904`:** fixed partitions; `SYSTEM`/`VENDOR` are kernel-early-mounted, `system` ext4, `data` f2fs, `/cache` ext4, no `super`. Modern One UI 7 devices commonly use dynamic partitions; donor `fstab` cannot be copied verbatim. |
+| 4 | Kernel generation | **HIGH** | **Verified:** current boot image carries Linux **4.4.177** (built 2021-12-05, GCC 4.9), uncompressed ARM64 `Image`. Android 15-era vendor expectations (GKI 2.0, newer DMABUF/ION, SELinux hooks) are absent. See `evidence/BOOT_IMAGE_ANALYSIS.md`. |
 | 5 | SELinux / sepolicy | **HIGH** | Donor `sepolicy` references classes/permissions absent from M30 vendor; mixing often fails `system_server` early. No policy merge attempted. |
 | 6 | Boot-chain trust | **MEDIUM** | S-Boot logged signature failure + warranty fuse on a non-Android image **but still jumped to the kernel**. Correctly formatted Android image not yet tested. See DEVICE_PROFILE.md. |
 | 7 | Appended DTB / ramdisk magic | **MEDIUM** | Prior image had empty DTB (16 B) and ramdisk lacking SEAndroid magic. Must use the real M30 DTB and a valid Android ramdisk. |
@@ -40,7 +40,7 @@ layer-4 blockers, and produce an initial xUI image if static checks permit.*
 
 ## Required static checks before any build
 
-1. Parse current M30 `boot.img` (kernel version, cmdline, DTB size, ramdisk magic).
+1. ~~Parse current M30 `boot.img`~~ **DONE** — see `evidence/BOOT_IMAGE_ANALYSIS.md`.
 2. Read on-device `build.prop` / `ro.build.*` to settle Android/One UI base (read-only).
 3. Read on-device partition sizes and `fstab` (read-only).
 4. Download donor firmware metadata (build ID, Android version, partition map); **do not** extract the full payload locally.

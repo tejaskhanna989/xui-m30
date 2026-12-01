@@ -35,5 +35,21 @@ hypotheses are separated explicitly. No claim of functionality without a test.
 - Installed firmware is likely Android 11 / One UI 3.1 based on BL8 and M30's
   update history; no build.prop evidence collected yet.
 
+## 2026-12-01 — boot image static analysis (no device access)
+
+**Observed**
+- Parsed preserved `boot.img` (`469c12d2…441e78`) with `scripts/analyze_bootimg.py`.
+- Kernel: uncompressed ARM64 `Image`, `Linux version 4.4.177-gaebb69d90-dirty`,
+  GCC 4.9.x, built 2021-12-05.
+- Ramdisk: gzip CPIO, 879,476 → 2,057,216 B, only `init`, `fstab.exynos7904`,
+  empty dirs; no `SEANDROIDENFORCE` marker. Cmdline has duplicated
+  `androidboot.selinux=permissive`.
+- `fstab.exynos7904`: `SYSTEM`/`VENDOR` kernel-early-mounted; `system` ext4,
+  `data` f2fs, `cache` ext4, no dynamic partitions/`super`.
+- Appended region (8,347,648 B) starts with Samsung `DTBD` container magic,
+  not a raw FDT header.
+- Report written to `evidence/BOOT_IMAGE_ANALYSIS.md` +
+  `evidence/boot-image-preserved.json`.
+
 **Not done**
 - No xUI build, no firmware download, no device connection, no flash, no boot test.

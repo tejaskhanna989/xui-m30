@@ -20,6 +20,7 @@ no xUI file, branch, artifact or backup touches it.
 | [docs/TWO_DAY_PLAN.md](docs/TWO_DAY_PLAN.md) | Prioritized 48-hour implementation plan |
 | [docs/DEVICE_PROFILE.md](docs/DEVICE_PROFILE.md) | Verified device facts and evidence sources |
 | [docs/SAFETY.md](docs/SAFETY.md) | Device safety rules and flash gates |
+| [evidence/BOOT_IMAGE_ANALYSIS.md](evidence/BOOT_IMAGE_ANALYSIS.md) | Verified boot image facts (kernel 4.4.177, fstab, DTB) |
 | [evidence/INVENTORY.md](evidence/INVENTORY.md) | Local artifacts, firmware sources, checksums |
 | [evidence/EVIDENCE_LOG.md](evidence/EVIDENCE_LOG.md) | Chronological, evidence-only progress log |
 

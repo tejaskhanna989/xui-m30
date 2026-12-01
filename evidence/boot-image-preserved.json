@@ -1,0 +1,39 @@
+{
+  "path": "/home/tejas/Projects/m30lte-ios/m30-boot-original/boot.img",
+  "size": 33554432,
+  "sha256": "469c12d2d304ff4b2f07ea89ff1bc329a77f8f73037420aa260c9e68db441e78",
+  "magic": "ANDROID!",
+  "kernel_size": 24323976,
+  "kernel_addr": "0x10008000",
+  "ramdisk_size": 879476,
+  "ramdisk_addr": "0x11000000",
+  "second_size": 0,
+  "second_addr": "0x10f00000",
+  "tags_addr": "0x10000100",
+  "page_size": 2048,
+  "header_version_raw": 165888,
+  "cmdline_candidates": [
+    "androidboot.selinux=permissive androidboot.selinux=permissive"
+  ],
+  "kernel_sha256": "66cebf92450d4b90fae15e378be318bfec72d81f09e093e77dcc8be88a5bfec3",
+  "kernel_version": null,
+  "kernel_string_hits": {
+    "CONFIG_EROFS_FS": -1,
+    "EROFS": -1,
+    "SELinux": 15419008,
+    "dm-verity": -1
+  },
+  "ramdisk_sha256": "c76b7179c8fc111072969fbf759e10117a84a2b39b0a0282f62a024fca2617b0",
+  "ramdisk_gzip": true,
+  "ramdisk_uncompressed_size": 2057216,
+  "ramdisk_has_seandroid": false,
+  "ramdisk_notable_paths": [
+    "fstab.cpp",
+    "fstab.exynos7904",
+    "init"
+  ],
+  "dtb_region_offset": 25206784,
+  "dtb_region_size": 8347648,
+  "dtb_magic_dtb": false,
+  "dtb_region_sha256": "edc4e7190ce89ff9bf47f6353f35638c7c48e3d700e3f9abe48eec2966790efd"
+}
