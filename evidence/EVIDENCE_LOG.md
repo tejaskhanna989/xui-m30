@@ -217,3 +217,15 @@ hypotheses are separated explicitly. No claim of functionality without a test.
   hash or inventory was produced: https://github.com/tejaskhanna989/xui-m30/actions/runs/47632569645
   The detailed log endpoint could not be reached from this sandbox, so the
   failure cause is unknown. The donor was not acquired or validated.
+
+## 2026-12-06 — official Samsung source attempt
+
+**Observed**
+- The third-party A55 download failed immediately; the run's detailed log is
+  inaccessible from this sandbox, so the cause remains unknown.
+- Added a second GitHub acquisition path using the pinned samloader-rs 2.2.0
+  release, with its published SHA256 checked, to request only the historical
+  A556BXXU7BYDB AP from Samsung's update service. It never invokes a device or
+  flash command and retains only AP metadata. The run result is not yet known.
+- The candidate version tuple and O2C region were taken from the published
+  firmware listing https://samfw.com/firmware/SM-A556B/O2C/A556BXXU7BYDB.
