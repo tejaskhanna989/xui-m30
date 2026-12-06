@@ -282,3 +282,7 @@ hypotheses are separated explicitly. No claim of functionality without a test.
   tests passed locally. These are inventories, not a compatibility verdict.
 - Neither a complete vendor image nor a One UI 7 ROM was constructed; no
   device operation occurred.
+- GitHub successfully inventoried the effective M305 TreeUI VINTF and boot
+  (run 47641040553) and the donor's detailed system VINTF (run 47641040470).
+  Added a name-and-format-only comparison job. It does not check versions,
+  instances, FCM applicability, policy or runtime and cannot approve a port.
