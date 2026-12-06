@@ -347,3 +347,7 @@ hypotheses are separated explicitly. No claim of functionality without a test.
   Of 152 filename-level investigation leads, 113 have matching names and ELF
   class in TreeUI's old regular system library files. This does not establish
   that any can be transplanted safely or that the donor lacks APEX providers.
+- Added a follow-up GitHub job to inspect runtime/VNDK APEX payloads read-only
+  and include their regular ELF names in the same static triage. This addresses
+  a major limitation of the first scan but still cannot test Android linker
+  namespaces, symbols, SELinux or boot. Run pending.
