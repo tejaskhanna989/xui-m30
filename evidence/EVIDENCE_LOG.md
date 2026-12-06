@@ -361,3 +361,17 @@ hypotheses are separated explicitly. No claim of functionality without a test.
   The overall limited filename triage still reported 152 absent names. This is
   not a verified linker failure count; other APEX, symlinks, namespaces and
   symbol/ABI compatibility remain unresolved.
+
+## 2026-12-06 — alternative 32-bit-capable donor investigation
+
+**Observed**
+- Selected S22 SM-S901B `S901BXXSIFYI3`, BTB, Android 15 as a **candidate**
+  alternative system donor; firmware identifiers cited by
+  https://samfw.com/firmware/SM-S901B/BTB/S901BXXSIFYI3 and
+  https://samfirm.shop/fr/build/S901BXXSIFYI3. Neither S22 boot nor vendor is
+  suitable for direct flashing on M30.
+- Added a GitHub job to fetch this exact Samsung FUS version, calculate its
+  archive hash, inspect system/product and runtime APEX libraries, and compare
+  them with the TreeUI M305 vendor. The hash is derived from the downloaded
+  archive and is not independent authenticity verification. Actual results
+  pending. Unit tests pass; no image or device operation performed.

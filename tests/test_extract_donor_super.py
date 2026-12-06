@@ -32,6 +32,16 @@ class Tests(unittest.TestCase):
                 extract(archive, output, digest)
             self.assertFalse(output.exists())
 
+    def test_ap_prefix_rejects_path(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); archive = root / 'rom.zip'; archive.write_bytes(b'x')
+            with self.assertRaisesRegex(ValueError, 'invalid AP prefix'):
+                pfx = 'AP_../../unsafe'
+                p_digest = hashlib.sha256(b'x').hexdigest()
+                p_output = root / 'super.img'
+                p_input = archive
+                extract(p_input, p_output, p_digest, pfx)
+
     def test_existing_output_never_overwritten(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp); archive = root / 'rom.zip'; archive.write_bytes(b'x')

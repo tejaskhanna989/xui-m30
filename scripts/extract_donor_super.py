@@ -12,19 +12,21 @@ import zipfile
 from pathlib import Path
 
 
-def extract(archive, output, expected_sha256):
+def extract(archive, output, expected_sha256, ap_prefix="AP_A556BXXU7BYDB"):
     digest = hashlib.sha256()
     with archive.open('rb') as stream:
         for block in iter(lambda: stream.read(1024 * 1024), b''):
             digest.update(block)
     if digest.hexdigest() != expected_sha256.lower():
         raise ValueError('firmware archive SHA256 mismatch')
+    if not ap_prefix.startswith('AP_') or not ap_prefix.isascii() or not ap_prefix.replace('_', '').isalnum():
+        raise ValueError('invalid AP prefix')
     if output.exists():
         raise ValueError('output already exists')
     found = False
     try:
         with zipfile.ZipFile(archive) as z:
-            entries = [i for i in z.infolist() if i.filename.split('/')[-1].startswith('AP_A556BXXU7BYDB') and i.filename.endswith('.tar.md5')]
+            entries = [i for i in z.infolist() if i.filename.split('/')[-1].startswith(ap_prefix) and i.filename.endswith('.tar.md5')]
             if len(entries) != 1:
                 raise ValueError('expected exactly one matching AP')
             with z.open(entries[0]) as source, tarfile.open(fileobj=source, mode='r|') as tar:
@@ -55,9 +57,10 @@ def main():
     parser.add_argument('archive', type=Path)
     parser.add_argument('output', type=Path)
     parser.add_argument('--sha256', required=True)
+    parser.add_argument('--ap-prefix', default='AP_A556BXXU7BYDB', help='expected AP entry prefix')
     args = parser.parse_args()
     try:
-        extract(args.archive, args.output, args.sha256)
+        extract(args.archive, args.output, args.sha256, args.ap_prefix)
     except (OSError, ValueError, tarfile.TarError, zipfile.BadZipFile) as exc:
         print(f'extraction failed: {exc}', file=sys.stderr)
         return 1

@@ -1,0 +1,107 @@
+name: Analyze S22 One UI 7 donor for M30
+on:
+  push:
+    paths:
+      - '.github/workflows/s22-integration.yml'
+      - 'scripts/extract_donor_super.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Stage TreeUI M30 hardware base
+        run: |
+          set -euo pipefail
+          python3 -m pip install --user gdown==5.2.0
+          python3 -m gdown --id 1VcSYYrXE9XUsdSqF8V28SKtiKobd7m5K --output "$RUNNER_TEMP/treeui.zip"
+          python3 scripts/stage_treeui.py "$RUNNER_TEMP/treeui.zip" "$RUNNER_TEMP/m30-stage" --sha256 47a447162ffd136999bcb66231edd8763b72f17f935cedb7df9e12b7dcadd405
+          rm "$RUNNER_TEMP/treeui.zip"
+      - name: Download tools and firmware
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y lz4
+          curl -fsSL -o "$RUNNER_TEMP/client.zip" https://github.com/topjohnwu/samloader-rs/releases/download/2.2.0/samloader-v2.2.0-linux-x86_64.zip
+          echo 'f6029dcce75b8a66acc1975529085c53903f7cdb35505e0ac0a973f2652480ff  '"$RUNNER_TEMP/client.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/client.zip" -d "$RUNNER_TEMP/client"
+          client=$(find "$RUNNER_TEMP/client" -type f -name samloader -print -quit)
+          chmod +x "$client"
+          "$client" download -m SM-S901B -r BTB -v 'S901BXXSIFYI3/S901BOXMIFYI3/S901BXXSIFYI3' -o "$RUNNER_TEMP/firmware.zip"
+          for tool in lpunpack simg2img; do
+            curl -fsSL -o "$RUNNER_TEMP/$tool" "https://raw.githubusercontent.com/ramabondanp/android_tools/46cd9bdc3f4a031fc611381eb6f8c560b88b8e8b/bin/$tool"
+            chmod +x "$RUNNER_TEMP/$tool"
+          done
+          test "$(git hash-object "$RUNNER_TEMP/lpunpack")" = c4b238123a41605363012ce8424c0bdbddd8e4c6
+          test "$(git hash-object "$RUNNER_TEMP/simg2img")" = 7c43bc54e86be93acad4b738cda5da49260d9d02
+          df -h "$RUNNER_TEMP"
+      - name: Extract super image without running firmware
+        shell: bash
+        run: |
+          set -euo pipefail
+          sha=$(sha256sum "$RUNNER_TEMP/firmware.zip" | cut -d' ' -f1)
+          echo "::notice::S22 firmware archive SHA256: $sha (computed from download, not independent authentication)"
+          python3 scripts/extract_donor_super.py "$RUNNER_TEMP/firmware.zip" "$RUNNER_TEMP/super.img" --sha256 "$sha" --ap-prefix AP_S901BXXSIFYI3
+          rm "$RUNNER_TEMP/firmware.zip"
+          file "$RUNNER_TEMP/super.img"
+          magic=$(od -An -tx4 -N4 "$RUNNER_TEMP/super.img" | tr -d ' ')
+          if [ "$magic" = ed26ff3a ]; then
+            "$RUNNER_TEMP/simg2img" "$RUNNER_TEMP/super.img" "$RUNNER_TEMP/super.raw"
+            rm "$RUNNER_TEMP/super.img"
+            mv "$RUNNER_TEMP/super.raw" "$RUNNER_TEMP/super.img"
+          fi
+          df -h "$RUNNER_TEMP"
+      - name: Extract and inspect system partitions read-only
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/parts" "$RUNNER_TEMP/summary" "$RUNNER_TEMP/mount"
+          trap 'sudo umount "$RUNNER_TEMP/mount" 2>/dev/null || true' EXIT
+          for part in system_a system_ext_a product_a; do
+            echo "Extracting $part"
+            if ! "$RUNNER_TEMP/lpunpack" --partition="$part" "$RUNNER_TEMP/super.img" "$RUNNER_TEMP/parts" >"$RUNNER_TEMP/unpack.log" 2>&1; then
+              cat "$RUNNER_TEMP/unpack.log"
+              if [ "$part" != system_a ] && grep -Fq "Could not find partition: $part" "$RUNNER_TEMP/unpack.log"; then
+                printf '{"partition":"%s","status":"not a separate logical partition"}\n' "$part" > "$RUNNER_TEMP/summary/$part.json"
+                printf '{"providers": []}\n' > "$RUNNER_TEMP/summary/${part}-providers.json"
+                continue
+              fi
+              exit 1
+            fi
+            image="$RUNNER_TEMP/parts/$part.img"
+            test -s "$image"
+            file "$image"
+            sudo mount -o loop,ro,nosuid,nodev,noexec "$image" "$RUNNER_TEMP/mount"
+            sudo python3 scripts/inventory_mounted_partition.py "$RUNNER_TEMP/mount" "$RUNNER_TEMP/summary/$part.json" "$part"
+            sudo python3 scripts/vendor_abi_scan.py index "$RUNNER_TEMP/mount" "$RUNNER_TEMP/summary/${part}-providers.json"
+            if [ "$part" = system_a ]; then
+              sudo python3 scripts/inventory_apex.py "$RUNNER_TEMP/mount" "$RUNNER_TEMP/summary/apex-providers.json"
+            fi
+            sudo umount "$RUNNER_TEMP/mount"
+            rm "$image"
+          done
+          rm "$RUNNER_TEMP/super.img"
+          python3 scripts/vendor_abi_scan.py scan "$RUNNER_TEMP/m30-stage/vendor" "$RUNNER_TEMP/summary/vendor-abi.json" "$RUNNER_TEMP/summary/"*-providers.json
+          python3 - <<'PY2'
+          import json,os
+          from pathlib import Path
+          d=json.loads((Path(os.environ['RUNNER_TEMP'])/'summary/vendor-abi.json').read_text())
+          print('::notice::Filename-only ELF triage; not an Android linker test; symlinks and uninspected APEX omitted.')
+          apex=json.loads((Path(os.environ['RUNNER_TEMP'])/'summary/apex-providers.json').read_text())
+          print('::notice::Runtime/VNDK APEX inventory: '+str(apex['apexes']))
+          print('::notice::Vendor ELF counts '+str(d['vendor_elf_counts'])+'; missing names '+str(len(d['unresolved_by_filename']))+'; scan errors '+str(len(d['readelf_errors'])))
+          from collections import Counter
+          for part in ['system_a', 'system_ext_a', 'product_a']:
+              x=json.loads((Path(os.environ['RUNNER_TEMP'])/'summary'/f'{part}-providers.json').read_text())
+              print('::notice::'+part+' regular ELF library names by class '+str(dict(Counter(str(p[0]) for p in x['providers']))))
+          PY2
+      - uses: actions/upload-artifact@v4
+        with:
+          name: s22-treeui-integration-report
+          path: ${{ runner.temp }}/summary/*.json
+          if-no-files-found: error
+          retention-days: 14
