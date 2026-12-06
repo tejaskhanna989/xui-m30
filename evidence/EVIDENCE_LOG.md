@@ -529,3 +529,12 @@ hypotheses are separated explicitly. No claim of functionality without a test.
   to normalize arbitrary extraction timestamps and root ownership before copying;
   these synthetic values are explicitly not correct Android metadata. Retest
   pending. No images retained, no device touched.
+- [A16/TreeUI component build retry](https://github.com/tejaskhanna989/xui-m30/actions/runs/47674020556)
+  succeeded as a filesystem experiment: A16 combined system/product ext4
+  prototype 12,538,044,416 bytes and normalized staged TreeUI vendor ext4
+  prototype 749,064,192 bytes matched their respective source trees for fields
+  examined; TreeUI boot was 20,584,468 bytes. Only reports/hashes were retained.
+  The vendor staging still lacks installer ownership, modes, capabilities and
+  labels. No Android integration, size fit, kernel, VINTF, linker, policy, boot
+  or hardware correctness was established. These disposable components are not
+  a flashable port. Generous prototype sizes are not minimal filesystem sizes.

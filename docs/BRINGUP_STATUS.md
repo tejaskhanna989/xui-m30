@@ -200,3 +200,16 @@ shows substantial space under system app and priv-app directories. It does not
 establish which apps can safely be removed: framework and package dependencies
 need validation before making a debloat plan. The A16 donor is not a completed
 port and no A16 firmware, boot, vendor, or modem should be flashed on the M30.
+
+### A16/TreeUI component build experiment
+
+The [GitHub build](https://github.com/tejaskhanna989/xui-m30/actions/runs/47674020556)
+actually converted the A16 system/product into one temporary ext4 filesystem,
+constructed an ext4 filesystem from the staged TreeUI M30 vendor and paired
+those with the TreeUI M30 boot image for a manifest. Both filesystem tree audits
+passed on their respective inputs. The vendor staging uses normalized synthetic
+metadata and **does not contain the required installer ownership, modes,
+capabilities or SELinux labels**; this comparison cannot validate those values.
+The images were discarded, and neither these components nor the manifest form a
+bootable or flashable ROM. Capacity, mount integration and Android compatibility
+remain unresolved.
