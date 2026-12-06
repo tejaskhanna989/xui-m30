@@ -286,3 +286,13 @@ hypotheses are separated explicitly. No claim of functionality without a test.
   (run 47641040553) and the donor's detailed system VINTF (run 47641040470).
   Added a name-and-format-only comparison job. It does not check versions,
   instances, FCM applicability, policy or runtime and cannot approve a port.
+- Actual-input name comparison succeeded on GitHub:
+  https://github.com/tejaskhanna989/xui-m30/actions/runs/47641718748.
+  The effective root vendor manifest is supplied by `device/newhwc/vendor` and
+  declares `target-level=3`. The donor inventory contains numbered framework
+  matrices at levels 5, 6, 7, 8 and 202404 plus a device matrix. This is an
+  evidence-backed version gap, not proof that any particular entry is mandatory
+  or that the combination is incompatible; checkvintf is still needed.
+- The existing boot inspector did not find a Linux version string in its
+  scanned prefix of the TreeUI kernel. Do not infer a kernel version from that
+  result. Fifteen unit tests passed locally; no build or flash was performed.

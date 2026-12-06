@@ -113,3 +113,14 @@ A third-party [archive listing](https://addrom.com/collection-combination-stock-
 on this M30. `.github/workflows/treeui-inspect.yml` attempts the previously
 catalogued TreeUI+ 0.9.5 download on GitHub and stores only the JSON report.
 The TreeUI inventory run succeeded; the [donor download run](https://github.com/tejaskhanna989/xui-m30/actions/runs/47632569645) failed at download, with no donor inventory.
+
+### Actual donor / TreeUI comparison
+
+The [GitHub name-inventory comparison](https://github.com/tejaskhanna989/xui-m30/actions/runs/47641718748)
+uses the selected donor and the TreeUI 0.9.5 M305 overlay order. The effective
+TreeUI root vendor manifest comes from `device/newhwc/vendor` and declares FCM
+target level 3. The donor supplies numbered framework matrices at levels 5, 6,
+7, 8 and 202404, plus a device matrix. How Android assembles and validates these
+matrices for this target is still untested; counts from the comparison are
+**not** required-shim counts or a compatibility result. A complete `checkvintf`
+run with the assembled files and actual properties remains necessary.
