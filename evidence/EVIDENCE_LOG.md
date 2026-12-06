@@ -394,3 +394,8 @@ hypotheses are separated explicitly. No claim of functionality without a test.
   https://github.com/tejaskhanna989/xui-m30/actions/runs/47652530612. Its
   donor has framework matrices at levels 5, 6, 7, 8, 202404 and a device matrix;
   the TreeUI vendor target remains level 3. As before, this is not checkvintf.
+- S22 image format summary:
+  https://github.com/tejaskhanna989/xui-m30/actions/runs/47652608936.
+  The donor's system and product logical partitions are F2FS; its super image
+  is Android sparse. M30 reference fstab uses ext4 for system. No filesystem
+  conversion or capacity validation has been performed.

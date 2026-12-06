@@ -134,3 +134,19 @@ symlinks and packed APEX. A [follow-up](https://github.com/tejaskhanna989/xui-m3
 inspected the donor runtime APEX; it is still not a linker test. These findings
 make 32-bit userspace availability a high-priority investigation, not proof that
 copying older TreeUI libraries is safe or sufficient.
+
+### Alternative S22 donor (current investigation)
+
+Galaxy S22 SM-S901B `S901BXXSIFYI3` is a more promising system donor than
+A55 for the TreeUI vendor's 32-bit dependencies. The [GitHub scan](https://github.com/tejaskhanna989/xui-m30/actions/runs/47651920568)
+found 735 distinct 32-bit and 1,169 64-bit regular ELF library names in S22
+system and 57 vendor-needed name/class pairs not found in its limited index,
+compared with 152 in the equivalent A55 scan. Neither number is a compatibility
+verdict: symlinks, all APEX packages, symbols and namespaces need investigation.
+
+The S22 package's `system` and `product` logical images are F2FS, while the
+M30 reference fstab uses ext4 for system. They cannot simply be flashed as-is.
+The actual M30 partition capacity and S22-to-M30 layout have not been measured,
+and a metadata-preserving repack, policy/linker integration, VINTF verification
+and device boot validation remain required. S22 firmware, boot, vendor, modem
+or bootloader must **never** be flashed directly on M30.
