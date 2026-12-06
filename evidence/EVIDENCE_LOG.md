@@ -179,3 +179,18 @@ hypotheses are separated explicitly. No claim of functionality without a test.
 **Unresolved**
 - Whether the user's v2 is identical to the catalogued 0.9.5 release, the
   actual BOOT/vendor hashes and layout, and Android 15 compatibility.
+
+
+## 2026-12-06 — TreeUI release confirmation and GitHub validation
+
+**Observed**
+- User confirmed TreeUI+ 0.9.5 is the intended base and requested GitHub-based
+  work. The archive and One UI 7 donor remain unavailable in this checkout.
+- Added a read-only ZIP inventory for the selected M30 boot and vendor overlay
+  layers and an Actions workflow for unit tests. The tool does not extract or
+  execute the installer, generate a ROM or approve a flash. Eight local unit
+  tests passed on synthetic inputs; no real archive was inspected here.
+
+**Unresolved**
+- ROM hashes and exact compatibility remain unverified until actual inputs are
+  available; a green CI test only validates the tooling.

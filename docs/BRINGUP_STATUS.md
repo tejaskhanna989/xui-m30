@@ -3,20 +3,18 @@
 ## Selected hardware base (2026-12-06)
 
 The user identifies their model as **SM-M305F** and requests the BOOT,
-vendor and other supporting components from their **TreeUI+ v2** ROM as the
+vendor and other supporting components from **TreeUI+ 0.9.5 BETA** as the
 port's hardware base. This overrides the earlier preference for stock vendor;
 it does not authorize a device operation. Re-identify the device before any
 physical action, and do not copy bootloader, modem, EFS or other sensitive
 firmware merely because they are included in an archive.
 
-The checkout contains an inventory and installer script for **TreeUI+ 0.9.5
-BETA**, not an identified v2 archive. In that *0.9.5* installer the M305 path
+The user confirmed they mean **TreeUI+ 0.9.5 BETA**. The checkout contains its inventory and installer script, but not the full archive. In that *0.9.5* installer the M305 path
 uses `boot/m30lte.img`, the base `vendor/`, plus `device/m30/vendor/` and
-`device/newhwc/vendor/` overlays. This is evidence about 0.9.5 only, not proof
-of the v2 contents. The installer also formats partitions, so it must not be
+`device/newhwc/vendor/` overlays. The actual archive has not yet been acquired or hashed in this environment. The installer also formats partitions, so it must not be
 executed as part of offline analysis.
 
-Obtain the exact user-selected ROM archive or link and a One UI 7 donor, then
+Obtain the selected ROM archive and a One UI 7 donor, then
 hash and inspect the ROM, derive its M305-specific installation layout and
 compare its boot/vendor requirements with the donor. The boot and vendor must
 not be assumed Android 15-compatible just because they work with TreeUI.
@@ -96,3 +94,13 @@ claims in the supplied files, not provenance verification. The tool always
 returns status 1 for a completed report because it cannot approve a build or
 flash; malformed inputs return 2. It never writes to a device or modifies an
 image. Run tests with `python3 -m unittest discover -s tests -v`.
+
+## GitHub validation
+
+The `Offline port tooling validation` GitHub Actions workflow runs unit tests
+and compiles the Python tools on pushes and pull requests. It does **not**
+fetch ROMs or build images. `scripts/treeui_archive.py /path/to/rom.zip`
+inspects a locally supplied archive, hashes its M30 boot, and summarizes the
+three selected vendor layers in installer order without extracting or executing
+it. A completed inventory exits 1 because it cannot approve a build or flash.
+The archive itself and a One UI 7 donor are not present in the repository.

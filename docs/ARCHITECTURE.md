@@ -1,8 +1,8 @@
 # Proposed xUI architecture — vendor-first (updated 2026-12-01)
 
-> **Strategy update (2026-12-06):** The user selected the TreeUI+ v2 ROM's
+> **Strategy update (2026-12-06):** The user selected the TreeUI+ 0.9.5 BETA ROM's
 > BOOT, vendor and supporting components as the hardware base, for model
-> **SM-M305F**. The exact v2 archive has not been supplied or identified. The
+> **SM-M305F**. The full archive is not present here. The
 > original-vendor-only design below is historical and is superseded as a
 > selection, not as a safety rule. See [bring-up status](BRINGUP_STATUS.md).
 > A One UI 7 system donor, compatibility work, and all device safety gates
