@@ -449,3 +449,11 @@ hypotheses are separated explicitly. No claim of functionality without a test.
   simply preserving archive directories did not resolve those gaps. They must
   not be silently assigned fabricated labels or permissions.
 - [Metadata gap detail](https://github.com/tejaskhanna989/xui-m30/actions/runs/47655280526): unmatched paths include NFC service/firmware, SAIV, TEE, sensors and camera-related files. The installer includes A7-only NXP NFC overlays, so at least the NFC mismatch is a possible cross-device artifact; the static planner does not establish why each rule is unmatched or whether ignoring it is safe. All five uncovered paths are ODM directories. This is not a complete SELinux or metadata validation.
+- S22 donor layout/size inventory added, with read-only mountpoint inspection
+  that does not follow intermediate symlinks. [GitHub run](https://github.com/tejaskhanna989/xui-m30/actions/runs/47655873202)
+  succeeded: system logical image 6,654,492,672 bytes and allocated filesystem
+  bytes 6,503,200,256; product logical image 1,495,891,968 bytes and allocated
+  filesystem bytes 1,454,643,200. These are donor filesystem figures, not M30
+  capacities or a combined ext4 sizing estimate. Full runtime layout and mount
+  integration remain unresolved. Offline test suite and GitHub validation pass
+  with 31 tests; no flashable image or device operation.

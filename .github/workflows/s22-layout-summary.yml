@@ -1,0 +1,27 @@
+name: Summarize S22 donor layout
+on:
+  push:
+    paths: ['.github/workflows/s22-layout-summary.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: s22-treeui-integration-report
+          run-id: 47655873202
+          github-token: ${{ github.token }}
+          path: report
+      - name: Summarize system and product layouts
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          for part in ('system_a', 'product_a'):
+              d = json.loads(Path('report', part + '-layout.json').read_text())
+              print('::notice::' + part + ' mountpoints: ' + str(d['mountpoints']))
+          PY
