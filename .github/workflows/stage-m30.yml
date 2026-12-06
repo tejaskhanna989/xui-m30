@@ -1,0 +1,39 @@
+name: Stage M30 hardware base (not flashable)
+on:
+  push:
+    paths:
+      - '.github/workflows/stage-m30.yml'
+      - 'scripts/stage_treeui.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  stage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download confirmed TreeUI archive
+        run: |
+          set -euo pipefail
+          python3 -m pip install --user gdown==5.2.0
+          python3 -m gdown --id 1VcSYYrXE9XUsdSqF8V28SKtiKobd7m5K --output "$RUNNER_TEMP/treeui.zip"
+      - name: Stage M30 vendor files and boot
+        run: |
+          set -euo pipefail
+          python3 scripts/stage_treeui.py "$RUNNER_TEMP/treeui.zip" "$RUNNER_TEMP/m30-stage" --sha256 47a447162ffd136999bcb66231edd8763b72f17f935cedb7df9e12b7dcadd405
+          echo '15f325f395595a164f2c2d9a38e8c583e74cf54b6087584644b8e653c954f6ae  '"$RUNNER_TEMP/m30-stage/boot.img" | sha256sum -c -
+          python3 - <<'PY'
+          import json,os
+          from pathlib import Path
+          p=Path(os.environ['RUNNER_TEMP'])/'m30-stage'/'NOT_FLASHABLE.json'
+          d=json.loads(p.read_text())
+          print('::notice::NON-FLASHABLE staging only; vendor files='+str(d['vendor_file_count'])+', overlay replacements='+str(d['overlay_replacements'])+', skipped archive symlinks='+str(len(d['skipped_archive_symlinks'])))
+          PY
+      - name: Upload staging report only
+        uses: actions/upload-artifact@v4
+        with:
+          name: m30-hardware-staging-report
+          path: ${{ runner.temp }}/m30-stage/NOT_FLASHABLE.json
+          if-no-files-found: error
+          retention-days: 14

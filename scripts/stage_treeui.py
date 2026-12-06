@@ -1,0 +1,106 @@
+#!/usr/bin/env python3
+"""Build a non-flashable M305 TreeUI vendor staging directory from a ROM ZIP.
+
+Only copies regular ZIP files from the selected vendor overlays and the M30
+boot image. Installer symlinks, ownership, capabilities and SELinux labels are
+NOT applied. Never use the output as an image or flash it to a device.
+"""
+import argparse
+import hashlib
+import json
+import shutil
+import stat
+import zipfile
+from pathlib import Path, PurePosixPath
+
+LAYERS = ('vendor/', 'device/m30/vendor/', 'device/newhwc/vendor/')
+
+
+def digest_file(path):
+    h = hashlib.sha256()
+    with path.open('rb') as f:
+        for block in iter(lambda: f.read(1024 * 1024), b''):
+            h.update(block)
+    return h.hexdigest()
+
+
+def safe_relative(name):
+    if not name or name.startswith('/') or '\\' in name or '\x00' in name:
+        raise ValueError('unsafe ZIP path')
+    parts = name.split('/')
+    if any(p in ('', '.', '..') for p in parts):
+        raise ValueError('unsafe ZIP path')
+    return PurePosixPath(name)
+
+
+def stage(archive, output, expected_hash):
+    if digest_file(archive) != expected_hash.lower():
+        raise ValueError('archive SHA256 mismatch')
+    if output.exists():
+        raise ValueError('output already exists')
+    # Build a final file map first. Never follow archive-supplied symlinks.
+    with zipfile.ZipFile(archive) as z:
+        entries = z.infolist()
+        names = [i.filename for i in entries]
+        if len(names) != len(set(names)):
+            raise ValueError('duplicate ZIP entry')
+        selected = {}
+        overrides = 0
+        skipped_links = []
+        for prefix in LAYERS:
+            count = 0
+            for info in entries:
+                if not info.filename.startswith(prefix) or info.is_dir():
+                    continue
+                rel = str(safe_relative(info.filename[len(prefix):]))
+                mode = (info.external_attr >> 16) & 0xffff
+                kind = stat.S_IFMT(mode)
+                if kind not in (0, stat.S_IFREG, stat.S_IFLNK):
+                    raise ValueError(f'unsupported ZIP entry type: {info.filename}')
+                if rel in selected:
+                    overrides += 1
+                selected[rel] = (info, kind)
+                count += 1
+            if not count:
+                raise ValueError(f'missing overlay {prefix}')
+        if 'boot/m30lte.img' not in names:
+            raise ValueError('missing M30 boot image')
+        output.mkdir(parents=True)
+        try:
+            vendor = output / 'vendor'
+            vendor.mkdir()
+            for rel, (info, kind) in sorted(selected.items()):
+                if kind == stat.S_IFLNK:
+                    skipped_links.append(rel)
+                    continue
+                dest = vendor.joinpath(*PurePosixPath(rel).parts)
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                with z.open(info) as source, dest.open('xb') as target:
+                    shutil.copyfileobj(source, target, length=1024 * 1024)
+            with z.open('boot/m30lte.img') as source, (output / 'boot.img').open('xb') as target:
+                shutil.copyfileobj(source, target, length=1024 * 1024)
+            summary = {'classification': 'INCOMPLETE NON-FLASHABLE STAGING ONLY',
+                       'source_archive_sha256': expected_hash.lower(),
+                       'boot_sha256': digest_file(output / 'boot.img'),
+                       'vendor_file_count': len(selected) - len(skipped_links),
+                       'overlay_replacements': overrides, 'skipped_archive_symlinks': skipped_links,
+                       'missing': ['installer symlinks and metadata', 'Android 15 system integration',
+                                   'SELinux policy and VINTF validation', 'partition size and boot tests']}
+            (output / 'NOT_FLASHABLE.json').write_text(json.dumps(summary, indent=2) + '\n')
+            return summary
+        except BaseException:
+            shutil.rmtree(output)
+            raise
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument('archive', type=Path)
+    p.add_argument('output', type=Path)
+    p.add_argument('--sha256', required=True)
+    args = p.parse_args()
+    print(json.dumps(stage(args.archive, args.output, args.sha256), indent=2))
+
+
+if __name__ == '__main__':
+    main()

@@ -296,3 +296,15 @@ hypotheses are separated explicitly. No claim of functionality without a test.
 - The existing boot inspector did not find a Linux version string in its
   scanned prefix of the TreeUI kernel. Do not infer a kernel version from that
   result. Fifteen unit tests passed locally; no build or flash was performed.
+
+## 2026-12-06 — M30 vendor/boot staging implementation
+
+**Observed**
+- Added an offline staging tool that copies the TreeUI base vendor and the M30
+  and newhwc overlays in installer order and selects the M30 boot image. It
+  rejects unsafe ZIP paths, verifies the archive hash and never runs edify.
+- This is deliberately **non-flashable**: it does not apply installer symlinks,
+  ownership, file capabilities or SELinux labels and contains no One UI 7
+  system. It cannot be used as a ROM. Only its report is retained on GitHub.
+- 18 local unit tests passed. Actual staging on GitHub is pending; no phone
+  was connected or modified.
