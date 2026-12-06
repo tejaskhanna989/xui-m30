@@ -488,3 +488,10 @@ hypotheses are separated explicitly. No claim of functionality without a test.
 - [Firmware catalog](https://samfw.com/firmware/SM-M305F/INS/M305FDDU8CVK1)
   describes the previously observed stock build as Android 10. Corrected the
   earlier speculative Android 11 claim; current installed ROM remains unknown.
+- Began investigating a different One UI 7 donor, Galaxy A16 5G SM-A166B
+  EUX A166BXXU3BYEC, which is described as Android 15 / One UI 7 in the
+  [firmware listing](https://samfw.com/firmware/SM-A166B/EUX/A166BXXU3BYEC).
+  Added GitHub workflow to compare read-only system/product sizes, layout,
+  VINTF inventory and limited vendor ELF names. This donor is an unproven
+  candidate: no assumption of smaller size, compatibility or bootability.
+  Its firmware, boot, vendor and modem must not be flashed to M30. Run pending.
