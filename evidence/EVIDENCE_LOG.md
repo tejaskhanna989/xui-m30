@@ -457,3 +457,11 @@ hypotheses are separated explicitly. No claim of functionality without a test.
   capacities or a combined ext4 sizing estimate. Full runtime layout and mount
   integration remain unresolved. Offline test suite and GitHub validation pass
   with 31 tests; no flashable image or device operation.
+- [Donor layout summary](https://github.com/tejaskhanna989/xui-m30/actions/runs/47656796787)
+  shows the system image has a root `product` directory and
+  `system/product -> /product`; root `system_ext -> /system/system_ext`,
+  where the target is a directory. This is structural evidence, not proof of
+  correct M30 mount behavior. A temporary non-flashable system-plus-product
+  filesystem experiment was added; it overlays donor product read-only at the
+  empty donor mountpoint before copying and auditing the combined tree. Its
+  result is pending; no device partition size or compatibility is inferred.
