@@ -399,3 +399,15 @@ hypotheses are separated explicitly. No claim of functionality without a test.
   The donor's system and product logical partitions are F2FS; its super image
   is Android sparse. M30 reference fstab uses ext4 for system. No filesystem
   conversion or capacity validation has been performed.
+
+## 2026-12-06 — S22 ext4 prototype and metadata audit
+
+**Observed**
+- Implemented read-only filesystem tree comparison for contents, mode,
+  ownership, timestamps, xattrs, hardlinks, symlinks and special files.
+  It does not claim kernel, SELinux or boot compatibility. Unit tests pass.
+- Added a GitHub experiment that downloads the hash-identified S22 donor,
+  extracts its F2FS system and constructs an ext4 prototype on a temporary
+  runner, then mounts both read-only for comparison. The image is **not** a
+  flashable ROM, is never uploaded, and uses an estimated size rather than a
+  measured M30 partition capacity. No device access. Run pending.
