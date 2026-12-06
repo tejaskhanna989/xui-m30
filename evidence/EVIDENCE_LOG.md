@@ -265,3 +265,7 @@ hypotheses are separated explicitly. No claim of functionality without a test.
   the donor system partitions read-only:
   https://github.com/tejaskhanna989/xui-m30/actions/runs/47636953862.
   It produced VINTF inventories, not an Android image or compatibility verdict.
+- Donor VINTF summary job https://github.com/tejaskhanna989/xui-m30/actions/runs/47637508922
+  reports 18 VINTF XML files in system_a, including framework matrices at
+  levels 5, 6, 7, 8, 202404 and a device-specific matrix; product_a had no VINTF
+  XML in the scanned paths. These are inventories, not a checkvintf result.
