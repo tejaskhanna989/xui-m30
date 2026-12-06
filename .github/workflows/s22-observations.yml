@@ -17,4 +17,4 @@ jobs:
         run: |
           set -euo pipefail
           gh run view 47651920568 --log > "$RUNNER_TEMP/log.txt"
-          grep -Ei '(Linux rev|EROFS|ext4 filesystem|logical partition|super.img:|filesystem data|space available)' "$RUNNER_TEMP/log.txt" | tail -8 | while IFS= read -r line; do echo "::notice::$line"; done
+          grep -Ei '(parts/.*.img:|logical partition|super.img:)' "$RUNNER_TEMP/log.txt" | tail -8 | while IFS= read -r line; do echo "::notice::$line"; done
