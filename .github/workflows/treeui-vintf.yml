@@ -1,0 +1,35 @@
+name: Inspect M305 TreeUI VINTF and boot
+on:
+  push:
+    paths:
+      - '.github/workflows/treeui-vintf.yml'
+      - 'scripts/treeui_vintf.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download TreeUI archive
+        run: |
+          set -euo pipefail
+          python3 -m pip install --user gdown==5.2.0
+          python3 -m gdown --id 1VcSYYrXE9XUsdSqF8V28SKtiKobd7m5K --output "$RUNNER_TEMP/treeui.zip"
+          echo '47a447162ffd136999bcb66231edd8763b72f17f935cedb7df9e12b7dcadd405  '"$RUNNER_TEMP/treeui.zip" | sha256sum -c -
+      - name: Inspect M305-specific VINTF overlays and boot
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/report"
+          python3 scripts/treeui_vintf.py "$RUNNER_TEMP/treeui.zip" --sha256 47a447162ffd136999bcb66231edd8763b72f17f935cedb7df9e12b7dcadd405 > "$RUNNER_TEMP/report/vendor-vintf.json"
+          unzip -p "$RUNNER_TEMP/treeui.zip" boot/m30lte.img > "$RUNNER_TEMP/boot.img"
+          echo '15f325f395595a164f2c2d9a38e8c583e74cf54b6087584644b8e653c954f6ae  '"$RUNNER_TEMP/boot.img" | sha256sum -c -
+          python3 scripts/analyze_bootimg.py "$RUNNER_TEMP/boot.img" --report "$RUNNER_TEMP/report/boot.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: treeui-vintf-boot-metadata
+          path: ${{ runner.temp }}/report/*.json
+          if-no-files-found: error
+          retention-days: 14

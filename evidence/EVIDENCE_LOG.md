@@ -269,3 +269,16 @@ hypotheses are separated explicitly. No claim of functionality without a test.
   reports 18 VINTF XML files in system_a, including framework matrices at
   levels 5, 6, 7, 8, 202404 and a device-specific matrix; product_a had no VINTF
   XML in the scanned paths. These are inventories, not a checkvintf result.
+
+## 2026-12-06 — actual-input VINTF and TreeUI boot analysis
+
+**Observed**
+- Implemented hash-gated TreeUI VINTF XML inventory that applies the actual
+  base, M30 and newhwc overlay precedence, without executing the installer or
+  creating a vendor image. In 0.9.5 the newhwc layer includes a replacement
+  vendor VINTF root manifest, so the base alone is not the effective M305 view.
+- Extended donor inspection to record HAL declarations, and added GitHub jobs
+  for this metadata and the TreeUI M30 boot header. Thirteen synthetic unit
+  tests passed locally. These are inventories, not a compatibility verdict.
+- Neither a complete vendor image nor a One UI 7 ROM was constructed; no
+  device operation occurred.

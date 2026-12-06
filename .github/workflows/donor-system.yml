@@ -4,6 +4,7 @@ on:
     paths:
       - '.github/workflows/donor-system.yml'
       - 'scripts/extract_donor_super.py'
+      - 'scripts/inventory_mounted_partition.py'
   workflow_dispatch:
 permissions:
   contents: read

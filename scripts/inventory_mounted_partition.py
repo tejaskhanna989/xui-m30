@@ -23,7 +23,16 @@ def inspect(root, label):
             xml = ET.fromstring(data)
             results.append({'path': str(path.relative_to(root)), 'sha256': hashlib.sha256(data).hexdigest(),
                             'root': xml.tag, 'type': xml.get('type'), 'level': xml.get('level'),
-                            'hal_names': sorted({h.findtext('name') for h in xml.findall('hal') if h.findtext('name')})})
+                            'hal_names': sorted({h.findtext('name') for h in xml.findall('hal') if h.findtext('name')}),
+                            'hals': [{'name': h.findtext('name'), 'format': h.get('format', 'hidl'),
+                                      'versions': [v.text for v in h.findall('version') if v.text],
+                                      'optional': h.get('optional'),
+                                      'interfaces': [{'name': i.findtext('name'),
+                                          'instances': [n.text for n in i.findall('instance') if n.text],
+                                          'regex_instances': [n.text for n in i.findall('regex-instance') if n.text]}
+                                          for i in h.findall('interface')],
+                                      'fqnames': [v.text for v in h.findall('fqname') if v.text]}
+                                     for h in xml.findall('hal')]})
     return {'partition': label, 'vintf': results,
             'scope': 'inventory only; not a checkvintf result or evidence of bootability'}
 
