@@ -538,3 +538,11 @@ hypotheses are separated explicitly. No claim of functionality without a test.
   labels. No Android integration, size fit, kernel, VINTF, linker, policy, boot
   or hardware correctness was established. These disposable components are not
   a flashable port. Generous prototype sizes are not minimal filesystem sizes.
+- Implemented a partial, disposable vendor metadata application experiment.
+  [GitHub staging run](https://github.com/tejaskhanna989/xui-m30/actions/runs/47675101151)
+  applied and checked planned UID/GID/mode on 1,033 regular files/directories;
+  skipped 186 symlinks, left five paths without POSIX attributes and did not
+  apply capabilities or SELinux labels on 1,219 planned paths. The underlying
+  plan does not model installer control flow, so these values are not proven
+  correct for the M30. Added it to the disposable A16 component build; retest
+  pending. This is not flashable, and no device was accessed.

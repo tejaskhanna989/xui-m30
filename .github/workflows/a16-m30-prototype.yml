@@ -19,6 +19,8 @@ jobs:
           python3 -m pip install --user gdown==5.2.0
           python3 -m gdown --id 1VcSYYrXE9XUsdSqF8V28SKtiKobd7m5K --output "$RUNNER_TEMP/treeui.zip"
           python3 scripts/stage_treeui.py "$RUNNER_TEMP/treeui.zip" "$RUNNER_TEMP/m30-stage" --sha256 47a447162ffd136999bcb66231edd8763b72f17f935cedb7df9e12b7dcadd405
+          python3 scripts/vendor_metadata.py "$RUNNER_TEMP/treeui.zip" "$RUNNER_TEMP/m30-stage/vendor" --sha256 47a447162ffd136999bcb66231edd8763b72f17f935cedb7df9e12b7dcadd405 --report "$RUNNER_TEMP/m30-stage/METADATA_PLAN.json"
+          sudo python3 scripts/apply_vendor_metadata_experiment.py "$RUNNER_TEMP/m30-stage" "$RUNNER_TEMP/m30-stage/METADATA_PLAN.json" "$RUNNER_TEMP/m30-stage/METADATA_APPLIED.json"
           rm "$RUNNER_TEMP/treeui.zip"
       - name: Download tools and firmware
         shell: bash
@@ -131,7 +133,7 @@ jobs:
                   os.utime(Path(directory) / name, ns=(epoch, epoch), follow_symlinks=False)
               os.utime(directory, ns=(epoch, epoch), follow_symlinks=False)
           PYNORMALIZE
-          bytes=$(du -s -B1 "$vendor" | cut -f1)
+          bytes=$(sudo du -s -B1 "$vendor" | cut -f1)
           size=$(( ((bytes + bytes / 2 + 268435456 + 4095) / 4096) * 4096 ))
           truncate -s "$size" "$RUNNER_TEMP/prototype-vendor.img"
           sudo mke2fs -q -F -t ext4 -b 4096 -m 0 -O '^64bit,^metadata_csum,^orphan_file' -d "$vendor" "$RUNNER_TEMP/prototype-vendor.img"
@@ -155,6 +157,7 @@ jobs:
           sudo umount "$mountpoint"
           printf '%s\n' "$status" > "$RUNNER_TEMP/summary/vendor-comparison-status.txt"
           cp "$RUNNER_TEMP/m30-stage/NOT_FLASHABLE.json" "$RUNNER_TEMP/summary/treeui-staging.json"
+          sudo cp "$RUNNER_TEMP/m30-stage/METADATA_APPLIED.json" "$RUNNER_TEMP/summary/vendor-metadata-applied.json"
           echo "::notice::NON-FLASHABLE vendor prototype bytes=$size; staged metadata incomplete; comparison status=$status"
           test "$status" -le 1
       - name: Record component hashes and fail-closed status
@@ -174,7 +177,7 @@ jobs:
               components[name]={'size_bytes':path.stat().st_size, 'sha256':h.hexdigest()}
           out={'status':'NON-FLASHABLE DISPOSABLE PROTOTYPE', 'components':components,
                'blockers':['unverified M30 system capacity and product mount',
-                           'vendor ownership, modes, capabilities and SELinux not applied',
+                           'vendor metadata only partially applied; symlinks, capabilities and SELinux not applied',
                            'kernel, VINTF, linker, policy and boot compatibility not validated'],
                'note':'Component files are discarded; hashes identify this experiment only.'}
           (root/'summary/component-manifest.json').write_text(json.dumps(out,indent=2)+'\n')
