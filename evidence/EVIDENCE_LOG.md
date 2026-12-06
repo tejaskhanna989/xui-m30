@@ -253,3 +253,7 @@ hypotheses are separated explicitly. No claim of functionality without a test.
 **Unresolved**
 - Image format, runner disk capacity, VINTF and policy compatibility, kernel
   suitability, partition sizing and actual bootability remain unverified.
+- GitHub run https://github.com/tejaskhanna989/xui-m30/actions/runs/47636242448
+  successfully downloaded and extracted the hash-verified donor super image,
+  but its partition inspection step exited 70. No VINTF report was produced.
+  Started a read-only diagnostic job to retrieve the failure details.

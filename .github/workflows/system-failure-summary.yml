@@ -1,0 +1,20 @@
+name: Diagnose donor system inspection
+on:
+  push:
+    paths: ['.github/workflows/system-failure-summary.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Publish last failure lines
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          gh run view 47636242448 --log-failed > "$RUNNER_TEMP/failure.txt"
+          tail -20 "$RUNNER_TEMP/failure.txt" | while IFS= read -r line; do echo "::notice::$line"; done
