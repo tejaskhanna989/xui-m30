@@ -379,3 +379,6 @@ hypotheses are separated explicitly. No claim of functionality without a test.
   SHA256 `901f44e3a4ebcf30de30ac613228cb70bae66bea9154e0dba7ad18d627e12f41`
   (computed from the download, not independently authenticated). The system
   inspection failed; collecting diagnostic details before retrying.
+- The S22 inspection failed because the assumed `system_a` logical partition
+  was absent. The workflow now tries both suffixed and unsuffixed names and
+  still fails closed on any other extraction error; retrying on GitHub.

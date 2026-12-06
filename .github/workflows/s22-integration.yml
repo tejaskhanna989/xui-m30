@@ -63,16 +63,23 @@ jobs:
           trap 'sudo umount "$RUNNER_TEMP/mount" 2>/dev/null || true' EXIT
           for part in system_a system_ext_a product_a; do
             echo "Extracting $part"
-            if ! "$RUNNER_TEMP/lpunpack" --partition="$part" "$RUNNER_TEMP/super.img" "$RUNNER_TEMP/parts" >"$RUNNER_TEMP/unpack.log" 2>&1; then
+            chosen="$part"
+            if ! "$RUNNER_TEMP/lpunpack" --partition="$chosen" "$RUNNER_TEMP/super.img" "$RUNNER_TEMP/parts" >"$RUNNER_TEMP/unpack.log" 2>&1; then
               cat "$RUNNER_TEMP/unpack.log"
-              if [ "$part" != system_a ] && grep -Fq "Could not find partition: $part" "$RUNNER_TEMP/unpack.log"; then
-                printf '{"partition":"%s","status":"not a separate logical partition"}\n' "$part" > "$RUNNER_TEMP/summary/$part.json"
-                printf '{"providers": []}\n' > "$RUNNER_TEMP/summary/${part}-providers.json"
-                continue
+              grep -Fq "Could not find partition: $chosen" "$RUNNER_TEMP/unpack.log" || exit 1
+              chosen="${part%_a}"
+              if ! "$RUNNER_TEMP/lpunpack" --partition="$chosen" "$RUNNER_TEMP/super.img" "$RUNNER_TEMP/parts" >"$RUNNER_TEMP/unpack.log" 2>&1; then
+                cat "$RUNNER_TEMP/unpack.log"
+                if [ "$part" != system_a ] && grep -Fq "Could not find partition: $chosen" "$RUNNER_TEMP/unpack.log"; then
+                  printf '{"partition":"%s","status":"not a separate logical partition"}\n' "$part" > "$RUNNER_TEMP/summary/$part.json"
+                  printf '{"providers": []}\n' > "$RUNNER_TEMP/summary/${part}-providers.json"
+                  continue
+                fi
+                exit 1
               fi
-              exit 1
             fi
-            image="$RUNNER_TEMP/parts/$part.img"
+            echo "::notice::Donor $part uses logical partition $chosen"
+            image="$RUNNER_TEMP/parts/$chosen.img"
             test -s "$image"
             file "$image"
             sudo mount -o loop,ro,nosuid,nodev,noexec "$image" "$RUNNER_TEMP/mount"
