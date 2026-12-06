@@ -150,3 +150,20 @@ The actual M30 partition capacity and S22-to-M30 layout have not been measured,
 and a metadata-preserving repack, policy/linker integration, VINTF verification
 and device boot validation remain required. S22 firmware, boot, vendor, modem
 or bootloader must **never** be flashed directly on M30.
+
+### Metadata and image status
+
+The S22 system was repacked into a **temporary, discarded** ext4 prototype;
+[the read-only comparison](https://github.com/tejaskhanna989/xui-m30/actions/runs/47654222974)
+matched the 7,422 source paths for the fields examined. This does not establish
+that the approximately 10.8 GB prototype fits M30 storage, that its filesystem
+features are supported by the TreeUI kernel, or that Android can boot. S22
+product is a separate F2FS logical image and its M30 placement and mount strategy
+are unresolved; conversion of system alone is not an integrated ROM.
+
+The TreeUI vendor metadata plan remains incomplete: [51 literal rules match no
+staged path and five ODM directories have no planned attributes](https://github.com/tejaskhanna989/xui-m30/actions/runs/47655280526).
+The installer supports multiple devices and includes A7-specific NXP NFC files;
+this may explain some unmatched rules, but the planner does not execute its
+control flow. It does not apply metadata or validate labels and cannot authorize
+an image build for installation.

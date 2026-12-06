@@ -448,3 +448,4 @@ hypotheses are separated explicitly. No claim of functionality without a test.
   parsed plan still has 51 unmatched rules and five uncovered ODM directories;
   simply preserving archive directories did not resolve those gaps. They must
   not be silently assigned fabricated labels or permissions.
+- [Metadata gap detail](https://github.com/tejaskhanna989/xui-m30/actions/runs/47655280526): unmatched paths include NFC service/firmware, SAIV, TEE, sensors and camera-related files. The installer includes A7-only NXP NFC overlays, so at least the NFC mismatch is a possible cross-device artifact; the static planner does not establish why each rule is unmatched or whether ignoring it is safe. All five uncovered paths are ODM directories. This is not a complete SELinux or metadata validation.
