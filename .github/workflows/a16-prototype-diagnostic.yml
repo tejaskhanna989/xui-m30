@@ -1,0 +1,27 @@
+name: Diagnose prototype vendor audit
+on:
+  push:
+    paths: ['.github/workflows/a16-prototype-diagnostic.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: a16-m30-prototype-report
+          run-id: 47673352969
+          github-token: ${{ github.token }}
+          path: report
+      - name: Explain comparison mismatch
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          d=json.loads(Path('report/vendor-comparison.json').read_text())
+          for k in ('source_entries','candidate_entries','missing_count','extra_count','changed_count','source_error_count','candidate_error_count','hardlink_groups_match','changed_sample','source_errors','candidate_errors'):
+              print('::notice::'+k+' '+str(d[k])[:6000])
+          PY
