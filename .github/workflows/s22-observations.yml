@@ -1,0 +1,20 @@
+name: Summarize S22 donor partition details
+on:
+  push:
+    paths: ['.github/workflows/s22-observations.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  summary:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Extract source partition observations
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          gh run view 47651920568 --log > "$RUNNER_TEMP/log.txt"
+          grep -Ei '(Linux rev|EROFS|ext4 filesystem|logical partition|super.img:|filesystem data|space available)' "$RUNNER_TEMP/log.txt" | tail -8 | while IFS= read -r line; do echo "::notice::$line"; done

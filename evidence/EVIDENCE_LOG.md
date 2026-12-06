@@ -390,3 +390,7 @@ hypotheses are separated explicitly. No claim of functionality without a test.
   compatibility verdict, does not assess APEX activation, namespaces or symbols,
   and excludes other APEX and symlinks. S22 is a more promising candidate for
   investigation, not a proven hardware-compatible donor.
+- S22 VINTF name comparison completed:
+  https://github.com/tejaskhanna989/xui-m30/actions/runs/47652530612. Its
+  donor has framework matrices at levels 5, 6, 7, 8, 202404 and a device matrix;
+  the TreeUI vendor target remains level 3. As before, this is not checkvintf.
