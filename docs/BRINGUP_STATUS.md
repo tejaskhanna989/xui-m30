@@ -213,3 +213,11 @@ capabilities or SELinux labels**; this comparison cannot validate those values.
 The images were discarded, and neither these components nor the manifest form a
 bootable or flashable ROM. Capacity, mount integration and Android compatibility
 remain unresolved.
+
+The [later prototype run](https://github.com/tejaskhanna989/xui-m30/actions/runs/47675185040)
+incorporated a partial TreeUI metadata experiment before building vendor:
+planned UID, GID and mode were applied to 1,033 regular files/directories and
+copied into the temporary filesystem. Symlinks, capabilities and SELinux labels
+remain unapplied, five paths are uncovered, and installer conditionals are not
+modeled. Its passing copy audit does not prove the plan or a device boot. The
+result remains **not flashable** and was discarded.

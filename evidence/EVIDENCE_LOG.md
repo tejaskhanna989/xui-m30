@@ -546,3 +546,10 @@ hypotheses are separated explicitly. No claim of functionality without a test.
   plan does not model installer control flow, so these values are not proven
   correct for the M30. Added it to the disposable A16 component build; retest
   pending. This is not flashable, and no device was accessed.
+- [A16/TreeUI build with partial metadata](https://github.com/tejaskhanna989/xui-m30/actions/runs/47675185040)
+  completed and both temporary filesystem tree audits passed. The vendor image
+  now reflects experimentally planned UID/GID/modes for applicable regular
+  files and directories, but 186 symlinks, capabilities, labels, five uncovered
+  directories, edify control flow and runtime compatibility remain unresolved.
+  Outputs remain deliberately non-flashable and were discarded. A passing tree
+  audit verifies copy fidelity to the experimental source, not correctness.
