@@ -1,0 +1,29 @@
+name: Summarize donor library bitness
+on:
+  push:
+    paths: ['.github/workflows/abi-bitness.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: donor-treeui-integration-report
+          run-id: 47643499382
+          github-token: ${{ github.token }}
+          path: result
+      - name: Count regular library names
+        run: |
+          python3 - <<'PY'
+          import json
+          from collections import Counter
+          from pathlib import Path
+          for f in sorted(Path('result').glob('*-providers.json')):
+              p=json.loads(f.read_text())['providers']
+              print('::notice::'+f.name+' regular ELF library names by class: '+str(dict(Counter(str(x[0]) for x in p))))
+          print('::notice::Does not include symlinks, APEX payloads or namespace resolution.')
+          PY

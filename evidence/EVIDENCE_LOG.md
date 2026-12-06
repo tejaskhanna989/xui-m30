@@ -342,3 +342,8 @@ hypotheses are separated explicitly. No claim of functionality without a test.
   regular system libraries from names absent in the donor/vendor scan. This is
   not a proposal to copy Android 11 libraries into Android 15; packed APEX,
   linker namespaces and symbols still require separate validation.
+- TreeUI reference scan succeeded:
+  https://github.com/tejaskhanna989/xui-m30/actions/runs/47644074487.
+  Of 152 filename-level investigation leads, 113 have matching names and ELF
+  class in TreeUI's old regular system library files. This does not establish
+  that any can be transplanted safely or that the donor lacks APEX providers.
