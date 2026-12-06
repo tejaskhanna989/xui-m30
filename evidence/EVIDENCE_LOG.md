@@ -315,3 +315,8 @@ hypotheses are separated explicitly. No claim of functionality without a test.
   declarations after copying files, rejecting symlink-parent traversal. It
   still does not reconstruct ownership, capabilities, SELinux labels or a
   complete Android system. It remains strictly non-flashable.
+- Updated staging run succeeded:
+  https://github.com/tejaskhanna989/xui-m30/actions/runs/47643121622.
+  It copied 1,165 vendor files, applied 125 overlay replacements and 186
+  installer vendor symlinks, and verified BOOT. The runner retained only a
+  report. Nineteen local tests passed. It is still not an image or ROM.
