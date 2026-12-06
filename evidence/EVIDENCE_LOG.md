@@ -437,3 +437,9 @@ hypotheses are separated explicitly. No claim of functionality without a test.
   The static plan parsed 1,260 vendor rules and 1,224 staged paths, with 51
   rules matching no staged path and 5 paths uncovered. It does not execute
   edify or model its conditionals and has not applied metadata; investigating.
+- Metadata investigation showed uncovered directories under `odm`; examples
+  of unmatched rules refer to absent directories such as `saiv` and `tee`.
+  The previous staging tool omitted explicit empty ZIP directories. Updated it
+  to preserve archive directory entries, including empty directories, before
+  applying symlinks. The resulting coverage and ownership/label semantics are
+  still unverified. No device operation occurred.

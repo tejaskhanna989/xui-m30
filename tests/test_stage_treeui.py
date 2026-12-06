@@ -15,6 +15,7 @@ class StageTests(unittest.TestCase):
     def make_zip(self, bad=False):
         with zipfile.ZipFile(self.zip, 'w') as z:
             z.writestr('vendor/etc/test', b'base')
+            z.writestr('vendor/empty/path/', b'')
             z.writestr('device/m30/vendor/etc/test', b'm30')
             z.writestr('device/newhwc/vendor/etc/test', b'hwc')
             z.writestr('boot/m30lte.img', b'boot')
@@ -29,6 +30,7 @@ class StageTests(unittest.TestCase):
     def test_overlay_order_and_skipped_symlink(self):
         result = stage(self.zip, self.out, self.make_zip())
         self.assertEqual((self.out/'vendor/etc/test').read_bytes(), b'hwc')
+        self.assertTrue((self.out/'vendor/empty/path').is_dir())
         self.assertEqual(result['overlay_replacements'], 2)
         self.assertEqual(result['skipped_archive_symlinks'], ['bin/link'])
         self.assertFalse((self.out/'vendor/bin/link').exists())

@@ -67,12 +67,19 @@ def stage(archive, output, expected_hash):
         selected = {}
         overrides = 0
         skipped_links = []
+        directories = set()
         for prefix in LAYERS:
             count = 0
             for info in entries:
-                if not info.filename.startswith(prefix) or info.is_dir():
+                if not info.filename.startswith(prefix):
                     continue
-                rel = str(safe_relative(info.filename[len(prefix):]))
+                suffix = info.filename[len(prefix):]
+                if not suffix:
+                    continue
+                if info.is_dir():
+                    directories.add(str(safe_relative(suffix.rstrip('/'))))
+                    continue
+                rel = str(safe_relative(suffix))
                 mode = (info.external_attr >> 16) & 0xffff
                 kind = stat.S_IFMT(mode)
                 if kind not in (0, stat.S_IFREG, stat.S_IFLNK):
@@ -93,6 +100,8 @@ def stage(archive, output, expected_hash):
         try:
             vendor = output / 'vendor'
             vendor.mkdir()
+            for rel in sorted(directories, key=lambda p: (p.count('/'), p)):
+                vendor.joinpath(*PurePosixPath(rel).parts).mkdir(parents=True, exist_ok=True)
             for rel, (info, kind) in sorted(selected.items()):
                 if kind == stat.S_IFLNK:
                     skipped_links.append(rel)
@@ -121,6 +130,7 @@ def stage(archive, output, expected_hash):
                        'source_archive_sha256': expected_hash.lower(),
                        'boot_sha256': digest_file(output / 'boot.img'),
                        'vendor_file_count': len(selected) - len(skipped_links),
+                       'explicit_archive_directories': len(directories),
                        'overlay_replacements': overrides, 'installer_symlink_count': len(links),
                        'skipped_archive_symlinks': skipped_links,
                        'missing': ['ownership, capabilities, SELinux labels and other installer metadata', 'Android 15 system integration',
