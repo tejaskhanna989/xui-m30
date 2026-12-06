@@ -1,0 +1,37 @@
+name: Inspect M30 stock firmware PIT reference
+on:
+  push:
+    paths: ['.github/workflows/m30-stock-pit.yml', 'scripts/inventory_stock_pit.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download firmware using pinned Samsung client
+        run: |
+          set -euo pipefail
+          curl -fsSL -o "$RUNNER_TEMP/client.zip" https://github.com/topjohnwu/samloader-rs/releases/download/2.2.0/samloader-v2.2.0-linux-x86_64.zip
+          echo 'f6029dcce75b8a66acc1975529085c53903f7cdb35505e0ac0a973f2652480ff  '"$RUNNER_TEMP/client.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/client.zip" -d "$RUNNER_TEMP/client"
+          client=$(find "$RUNNER_TEMP/client" -type f -name samloader -print -quit)
+          chmod +x "$client"
+          "$client" download -m SM-M305F -r INS -v 'M305FDDU8CVK1/M305FODM8CVK1/M305FDDU8CVK1' -o "$RUNNER_TEMP/firmware.zip"
+          echo "::notice::Downloaded stock archive SHA256 $(sha256sum "$RUNNER_TEMP/firmware.zip" | cut -d' ' -f1); not independently authenticated"
+      - name: Inventory stock PIT only
+        run: |
+          python3 scripts/inventory_stock_pit.py "$RUNNER_TEMP/firmware.zip" "$RUNNER_TEMP/pit-report.json"
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          d=json.loads((Path(os.environ['RUNNER_TEMP'])/'pit-report.json').read_text())
+          print('::notice::Stock PIT reference only; raw fields are not verified device capacity: '+str(d['pits']))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: m30-stock-pit-report
+          path: ${{ runner.temp }}/pit-report.json
+          retention-days: 14
