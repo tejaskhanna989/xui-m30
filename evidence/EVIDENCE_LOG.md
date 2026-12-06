@@ -422,3 +422,13 @@ hypotheses are separated explicitly. No claim of functionality without a test.
   differing field: the root directory's mtime. Updated the prototype workflow
   to restore root mtime (including nanoseconds) via debugfs before rechecking.
   Retry pending; even a passing tree audit is not a flashability verdict.
+- S22 ext4 retry succeeded:
+  https://github.com/tejaskhanna989/xui-m30/actions/runs/47654222974.
+  The audit reported 7,422 entries, no missing, extra or changed entries, no
+  read errors and identical hardlink grouping. Comparison only covers metadata
+  and xattrs visible to the runner; it does not establish actual device SELinux
+  labels, M30 kernel compatibility, partition fit or bootability. The estimated
+  10.8 GB prototype was discarded and never uploaded.
+- Implemented a read-only TreeUI vendor metadata plan parser for literal
+  installer rules. It applies no ownership, capabilities or labels and does not
+  model edify control flow; a GitHub staging run will report coverage.
