@@ -241,3 +241,15 @@ hypotheses are separated explicitly. No claim of functionality without a test.
   SHA256 hashes of both archives, TreeUI M30 boot and donor AP are now recorded
   in `evidence/INVENTORY.md`. System partitions remain unextracted; no VINTF
   compatibility check, assembly or device test has been performed.
+
+## 2026-12-06 — donor system extraction implementation
+
+**Observed**
+- Implemented a hash-gated, streamed super-image extractor and a GitHub job
+  that attempts to split and inspect system, system_ext and product read-only,
+  reporting only VINTF metadata. The job does not build or flash an image.
+- Local Python unit tests passed; actual GitHub extraction remains to be run.
+
+**Unresolved**
+- Image format, runner disk capacity, VINTF and policy compatibility, kernel
+  suitability, partition sizing and actual bootability remain unverified.
