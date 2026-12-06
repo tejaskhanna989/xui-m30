@@ -1,0 +1,38 @@
+name: Inspect TreeUI hardware base
+on:
+  push:
+    paths:
+      - '.github/workflows/treeui-inspect.yml'
+      - 'scripts/treeui_archive.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install download client
+        run: python3 -m pip install --user gdown==5.2.0
+      - name: Download TreeUI+ 0.9.5 archive
+        run: |
+          set -euo pipefail
+          python3 -m gdown --id 1VcSYYrXE9XUsdSqF8V28SKtiKobd7m5K --output "$RUNNER_TEMP/treeui.zip"
+          test -s "$RUNNER_TEMP/treeui.zip"
+      - name: Inventory selected boot and vendor layers
+        run: |
+          set +e
+          python3 scripts/treeui_archive.py "$RUNNER_TEMP/treeui.zip" > "$RUNNER_TEMP/treeui-report.json"
+          status=$?
+          set -e
+          test "$status" -eq 1
+          python3 -m json.tool "$RUNNER_TEMP/treeui-report.json" >/dev/null
+          cat "$RUNNER_TEMP/treeui-report.json"
+      - name: Upload inventory (no firmware binaries)
+        uses: actions/upload-artifact@v4
+        with:
+          name: treeui-inventory
+          path: ${{ runner.temp }}/treeui-report.json
+          if-no-files-found: error
+          retention-days: 14

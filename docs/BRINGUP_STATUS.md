@@ -104,3 +104,12 @@ inspects a locally supplied archive, hashes its M30 boot, and summarizes the
 three selected vendor layers in installer order without extracting or executing
 it. A completed inventory exits 1 because it cannot approve a build or flash.
 The archive itself and a One UI 7 donor are not present in the repository.
+
+### Candidate donor and TreeUI acquisition
+
+Candidate system donor: Galaxy A55 SM-A556B EUX `A556BXXU7BYDB`, reported as
+One UI 7 / Android 15 ([release report](https://www.gsmarena.com/samsung_galaxy_a55_android_15_one_ui_7_update_europe-news-67860.php)).
+It has not been downloaded or validated and must never be flashed as A55 firmware
+on this M30. `.github/workflows/treeui-inspect.yml` attempts the previously
+catalogued TreeUI+ 0.9.5 download on GitHub and stores only the JSON report.
+Check the actual run result before assuming the download succeeded.

@@ -194,3 +194,15 @@ hypotheses are separated explicitly. No claim of functionality without a test.
 **Unresolved**
 - ROM hashes and exact compatibility remain unverified until actual inputs are
   available; a green CI test only validates the tooling.
+
+## 2026-12-06 — GitHub input acquisition attempt
+
+**Observed**
+- Selected Galaxy A55 SM-A556B firmware `A556BXXU7BYDB` (EUX) as a candidate
+  One UI 7 system donor, based on published Android 15 release information:
+  https://www.gsmarena.com/samsung_galaxy_a55_android_15_one_ui_7_update_europe-news-67860.php
+  It has not been acquired or checked for compatibility. It is not M30 firmware.
+- Added an Actions job to download the previously catalogued TreeUI+ 0.9.5
+  Google Drive archive on the GitHub runner, hash it and inventory the M30 boot
+  and vendor overlay layers. Only the JSON inventory is retained; firmware
+  binaries are not uploaded. A successful inventory is not a ROM or boot test.
