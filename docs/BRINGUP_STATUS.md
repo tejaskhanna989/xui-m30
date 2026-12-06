@@ -1,5 +1,27 @@
 # One UI 7 on Galaxy M30: bring-up status
 
+## Selected hardware base (2026-12-06)
+
+The user identifies their model as **SM-M305F** and requests the BOOT,
+vendor and other supporting components from their **TreeUI+ v2** ROM as the
+port's hardware base. This overrides the earlier preference for stock vendor;
+it does not authorize a device operation. Re-identify the device before any
+physical action, and do not copy bootloader, modem, EFS or other sensitive
+firmware merely because they are included in an archive.
+
+The checkout contains an inventory and installer script for **TreeUI+ 0.9.5
+BETA**, not an identified v2 archive. In that *0.9.5* installer the M305 path
+uses `boot/m30lte.img`, the base `vendor/`, plus `device/m30/vendor/` and
+`device/newhwc/vendor/` overlays. This is evidence about 0.9.5 only, not proof
+of the v2 contents. The installer also formats partitions, so it must not be
+executed as part of offline analysis.
+
+Obtain the exact user-selected ROM archive or link and a One UI 7 donor, then
+hash and inspect the ROM, derive its M305-specific installation layout and
+compare its boot/vendor requirements with the donor. The boot and vendor must
+not be assumed Android 15-compatible just because they work with TreeUI.
+
+
 **No port, flashable image, or successful boot exists in this checkout.** No
 physical operation was performed during this review. The preserved boot image
 is not proven to be the image currently on the phone. Do not flash an image

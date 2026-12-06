@@ -163,3 +163,19 @@ hypotheses are separated explicitly. No claim of functionality without a test.
 **Limitations / hypothesis**
 - This is a preflight, not a port image, VINTF validator, filesystem validator
   or authorization to flash. Actual donor compatibility remains unknown.
+
+
+## 2026-12-06 — TreeUI hardware-base selection
+
+**Observed**
+- User identifies model as SM-M305F and selects TreeUI+ v2 BOOT, vendor and
+  supporting components for the proposed port. This is not approval for
+  flashing or any other physical operation.
+- The existing TreeUI+ 0.9.5 installer selects `boot/m30lte.img` and overlays
+  `device/m30/vendor` and `device/newhwc/vendor` onto its vendor for M305.
+  The same installer includes format operations; it was only read, not run.
+- The exact v2 archive and One UI 7 donor are not present in the checkout.
+
+**Unresolved**
+- Whether the user's v2 is identical to the catalogued 0.9.5 release, the
+  actual BOOT/vendor hashes and layout, and Android 15 compatibility.
