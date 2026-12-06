@@ -411,3 +411,9 @@ hypotheses are separated explicitly. No claim of functionality without a test.
   runner, then mounts both read-only for comparison. The image is **not** a
   flashable ROM, is never uploaded, and uses an estimated size rather than a
   measured M30 partition capacity. No device access. Run pending.
+- GitHub run https://github.com/tejaskhanna989/xui-m30/actions/runs/47653246112
+  created the temporary ext4 prototype and ran the tree audit. It reported one
+  changed entry, zero missing/extra entries, and correctly failed its final
+  gate; the image was discarded. The source used 6,503,200,256 allocated bytes
+  and the prototype used a 10,818,420,736-byte estimated size. Neither is a
+  measurement of the M30's available partition. Investigating the difference.

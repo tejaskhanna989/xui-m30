@@ -1,0 +1,27 @@
+name: Diagnose ext4 prototype audit
+on:
+  push:
+    paths: ['.github/workflows/ext4-failure-summary.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  summary:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: s22-ext4-prototype-report
+          run-id: 47653246112
+          github-token: ${{ github.token }}
+          path: report
+      - name: Summarize tree audit
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          d=json.loads(Path('report/tree-comparison.json').read_text())
+          for key in ('source_entries','candidate_entries','missing_count','extra_count','changed_count','source_error_count','candidate_error_count','hardlink_groups_match','changed_sample'):
+              print('::notice::'+key+': '+str(d[key]))
+          PY
