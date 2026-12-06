@@ -443,3 +443,8 @@ hypotheses are separated explicitly. No claim of functionality without a test.
   to preserve archive directory entries, including empty directories, before
   applying symlinks. The resulting coverage and ownership/label semantics are
   still unverified. No device operation occurred.
+- Retest after preserving explicit empty ZIP directories succeeded:
+  https://github.com/tejaskhanna989/xui-m30/actions/runs/47655207900. The
+  parsed plan still has 51 unmatched rules and five uncovered ODM directories;
+  simply preserving archive directories did not resolve those gaps. They must
+  not be silently assigned fabricated labels or permissions.

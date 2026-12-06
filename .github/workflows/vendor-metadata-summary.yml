@@ -13,7 +13,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: m30-hardware-staging-report
-          run-id: 47655089447
+          run-id: 47655207900
           github-token: ${{ github.token }}
           path: report
       - name: Summarize unmatched rules and uncovered paths
@@ -23,6 +23,6 @@ jobs:
           from pathlib import Path
           d=json.loads(Path('report/METADATA_PLAN.json').read_text())
           print('::notice::Uncovered paths: '+str(d['uncovered_paths']))
-          print('::notice::Unmatched rule examples: '+str(d['unmatched_rules'][:8]))
+          print('::notice::Unmatched rule paths: '+', '.join(x['path'] for x in d['unmatched_rules']))
           print('::notice::Metadata plan is static and does not model edify control flow.')
           PY
