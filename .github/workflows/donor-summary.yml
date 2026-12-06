@@ -1,0 +1,30 @@
+name: Summarize donor VINTF inventory
+on:
+  push:
+    paths: ['.github/workflows/donor-summary.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  summarize:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: donor-vintf-inventory
+          run-id: 47636953862
+          github-token: ${{ github.token }}
+          path: donor
+      - name: Report matrix levels
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          for p in sorted(Path('donor').glob('*.json')):
+              d=json.loads(p.read_text())
+              print('::notice::'+p.name+': '+d.get('status',str(len(d.get('vintf', [])))+' VINTF files'))
+              for item in d.get('vintf', []):
+                  if item.get('root') in ('compatibility-matrix','manifest'):
+                      print('::notice::'+item['path']+' type='+str(item['type'])+' level='+str(item['level'])+' HALs='+str(len(item['hal_names'])))
+          PY

@@ -261,3 +261,7 @@ hypotheses are separated explicitly. No claim of functionality without a test.
   `system_ext_a` logical partition exists. Updated the workflow to treat that
   specific missing optional partition as inventory data, while still failing
   on other errors; it now extracts and inspects each partition sequentially.
+- The corrected GitHub run succeeded in downloading, extracting and inspecting
+  the donor system partitions read-only:
+  https://github.com/tejaskhanna989/xui-m30/actions/runs/47636953862.
+  It produced VINTF inventories, not an Android image or compatibility verdict.
