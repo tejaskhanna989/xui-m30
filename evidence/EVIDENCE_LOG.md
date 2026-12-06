@@ -320,3 +320,15 @@ hypotheses are separated explicitly. No claim of functionality without a test.
   It copied 1,165 vendor files, applied 125 overlay replacements and 186
   installer vendor symlinks, and verified BOOT. The runner retained only a
   report. Nineteen local tests passed. It is still not an image or ROM.
+
+## 2026-12-06 — donor/TreeUI integration ABI triage
+
+**Observed**
+- Implemented static, filename-only 32/64-bit ELF dependency triage using the
+  actual staged TreeUI vendor and mounted donor system/product. The scanner
+  skips symlinks and packed APEX files and does not evaluate linker namespaces,
+  symbol versions or actual runtime behavior. Its missing-name output is a
+  list of investigation leads, not a proven compatibility or shim count.
+- Added a GitHub workflow to acquire both selected inputs, stage the M30 files
+  and run the scan on the same runner. Unit tests pass; run results pending.
+- No flashable ROM, device connection or boot test was produced.
