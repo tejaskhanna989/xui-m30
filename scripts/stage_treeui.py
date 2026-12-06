@@ -1,19 +1,39 @@
 #!/usr/bin/env python3
 """Build a non-flashable M305 TreeUI vendor staging directory from a ROM ZIP.
 
-Only copies regular ZIP files from the selected vendor overlays and the M30
-boot image. Installer symlinks, ownership, capabilities and SELinux labels are
-NOT applied. Never use the output as an image or flash it to a device.
+Copies regular ZIP files from the selected vendor overlays and the M30 boot
+image, and applies the simple vendor symlink declarations from the installer.
+Ownership, capabilities and SELinux labels are NOT applied. Never use the output as an image or flash it to a device.
 """
 import argparse
 import hashlib
 import json
+import re
 import shutil
 import stat
 import zipfile
 from pathlib import Path, PurePosixPath
 
 LAYERS = ('vendor/', 'device/m30/vendor/', 'device/newhwc/vendor/')
+LINK = re.compile(r'^\s*symlink\("([^"\\]*)",\s*file_getprop\("/tmp/vendor\.cfg",\s*"vendordir"\)\s*\+\s*"(/[^"\\]+)"\);\s*$')
+
+
+def vendor_links(script):
+    links = []
+    seen = set()
+    for line in script.splitlines():
+        if not line.strip().startswith('symlink(') or 'vendordir' not in line:
+            continue
+        match = LINK.fullmatch(line)
+        if not match:
+            raise ValueError('unsupported vendor symlink declaration')
+        target, dest = match.groups()
+        rel = str(safe_relative(dest[1:]))
+        if not target or rel in seen:
+            raise ValueError('empty or duplicate vendor symlink')
+        seen.add(rel)
+        links.append((rel, target))
+    return links
 
 
 def digest_file(path):
@@ -65,6 +85,10 @@ def stage(archive, output, expected_hash):
                 raise ValueError(f'missing overlay {prefix}')
         if 'boot/m30lte.img' not in names:
             raise ValueError('missing M30 boot image')
+        script = z.read('META-INF/com/google/android/updater-script').decode('utf-8')
+        links = vendor_links(script)
+        if not links:
+            raise ValueError('no installer vendor symlinks found')
         output.mkdir(parents=True)
         try:
             vendor = output / 'vendor'
@@ -77,14 +101,29 @@ def stage(archive, output, expected_hash):
                 dest.parent.mkdir(parents=True, exist_ok=True)
                 with z.open(info) as source, dest.open('xb') as target:
                     shutil.copyfileobj(source, target, length=1024 * 1024)
+            # Add links last, without ever following an earlier symlink as a parent.
+            for rel, link_target in links:
+                dest = vendor.joinpath(*PurePosixPath(rel).parts)
+                for parent in dest.relative_to(vendor).parents:
+                    if parent == PurePosixPath('.'):
+                        continue
+                    if (vendor / parent).is_symlink():
+                        raise ValueError('symlink destination has symlink parent')
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                if dest.is_symlink() or dest.is_file():
+                    dest.unlink()
+                elif dest.exists():
+                    raise ValueError('symlink destination is a directory')
+                dest.symlink_to(link_target)
             with z.open('boot/m30lte.img') as source, (output / 'boot.img').open('xb') as target:
                 shutil.copyfileobj(source, target, length=1024 * 1024)
             summary = {'classification': 'INCOMPLETE NON-FLASHABLE STAGING ONLY',
                        'source_archive_sha256': expected_hash.lower(),
                        'boot_sha256': digest_file(output / 'boot.img'),
                        'vendor_file_count': len(selected) - len(skipped_links),
-                       'overlay_replacements': overrides, 'skipped_archive_symlinks': skipped_links,
-                       'missing': ['installer symlinks and metadata', 'Android 15 system integration',
+                       'overlay_replacements': overrides, 'installer_symlink_count': len(links),
+                       'skipped_archive_symlinks': skipped_links,
+                       'missing': ['ownership, capabilities, SELinux labels and other installer metadata', 'Android 15 system integration',
                                    'SELinux policy and VINTF validation', 'partition size and boot tests']}
             (output / 'NOT_FLASHABLE.json').write_text(json.dumps(summary, indent=2) + '\n')
             return summary

@@ -18,6 +18,7 @@ class StageTests(unittest.TestCase):
             z.writestr('device/m30/vendor/etc/test', b'm30')
             z.writestr('device/newhwc/vendor/etc/test', b'hwc')
             z.writestr('boot/m30lte.img', b'boot')
+            z.writestr('META-INF/com/google/android/updater-script', 'symlink("toolbox", file_getprop("/tmp/vendor.cfg", "vendordir") + "/bin/tool");\n')
             if bad:
                 z.writestr('vendor/../escape', b'bad')
             info = zipfile.ZipInfo('vendor/bin/link'); info.create_system = 3
@@ -32,6 +33,22 @@ class StageTests(unittest.TestCase):
         self.assertEqual(result['skipped_archive_symlinks'], ['bin/link'])
         self.assertFalse((self.out/'vendor/bin/link').exists())
         self.assertTrue((self.out/'NOT_FLASHABLE.json').exists())
+        self.assertEqual(result['installer_symlink_count'], 1)
+        self.assertEqual((self.out/'vendor/bin/tool').readlink(), Path('toolbox'))
+
+    def test_reject_symlink_parent(self):
+        with zipfile.ZipFile(self.zip, 'w') as z:
+            z.writestr('vendor/a', b'base')
+            z.writestr('device/m30/vendor/b', b'm30')
+            z.writestr('device/newhwc/vendor/c', b'hwc')
+            z.writestr('boot/m30lte.img', b'boot')
+            script = ('symlink("/tmp", file_getprop("/tmp/vendor.cfg", "vendordir") + "/outside");\n'
+                      'symlink("tool", file_getprop("/tmp/vendor.cfg", "vendordir") + "/outside/link");\n')
+            z.writestr('META-INF/com/google/android/updater-script', script)
+        digest = hashlib.sha256(self.zip.read_bytes()).hexdigest()
+        with self.assertRaisesRegex(ValueError, 'symlink parent'):
+            stage(self.zip, self.out, digest)
+        self.assertFalse(self.out.exists())
 
     def test_reject_traversal(self):
         digest = self.make_zip(True)

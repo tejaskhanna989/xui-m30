@@ -28,7 +28,7 @@ jobs:
           from pathlib import Path
           p=Path(os.environ['RUNNER_TEMP'])/'m30-stage'/'NOT_FLASHABLE.json'
           d=json.loads(p.read_text())
-          print('::notice::NON-FLASHABLE staging only; vendor files='+str(d['vendor_file_count'])+', overlay replacements='+str(d['overlay_replacements'])+', skipped archive symlinks='+str(len(d['skipped_archive_symlinks'])))
+          print('::notice::NON-FLASHABLE staging only; vendor files='+str(d['vendor_file_count'])+', overlay replacements='+str(d['overlay_replacements'])+', installer symlinks='+str(d['installer_symlink_count'])+', skipped archive symlinks='+str(len(d['skipped_archive_symlinks'])))
           PY
       - name: Upload staging report only
         uses: actions/upload-artifact@v4

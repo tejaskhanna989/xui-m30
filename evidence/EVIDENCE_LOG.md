@@ -308,3 +308,10 @@ hypotheses are separated explicitly. No claim of functionality without a test.
   system. It cannot be used as a ROM. Only its report is retained on GitHub.
 - 18 local unit tests passed. Actual staging on GitHub is pending; no phone
   was connected or modified.
+- GitHub staging run https://github.com/tejaskhanna989/xui-m30/actions/runs/47643007342
+  produced 1,165 vendor files, including 125 overlay replacements, and verified
+  the TreeUI M30 BOOT hash. Only a report was retained, not the staged files.
+- Extended the staging tool to apply the installer's simple vendor symlink
+  declarations after copying files, rejecting symlink-parent traversal. It
+  still does not reconstruct ownership, capabilities, SELinux labels or a
+  complete Android system. It remains strictly non-flashable.
