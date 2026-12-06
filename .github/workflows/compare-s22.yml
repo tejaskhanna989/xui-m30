@@ -1,0 +1,50 @@
+name: Compare S22 and TreeUI VINTF inventories
+on:
+  push:
+    paths:
+      - '.github/workflows/compare-s22.yml'
+      - 'scripts/compare_port_vintf.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: s22-treeui-integration-report
+          run-id: 47651920568
+          github-token: ${{ github.token }}
+          path: donor
+      - uses: actions/download-artifact@v4
+        with:
+          name: treeui-vintf-boot-metadata
+          run-id: 47641040553
+          github-token: ${{ github.token }}
+          path: treeui
+      - name: Compare package names and formats only
+        run: |
+          set -euo pipefail
+          mkdir -p report
+          python3 scripts/compare_port_vintf.py donor/system_a.json treeui/vendor-vintf.json > report/comparison.json
+          python3 - <<'PY'
+          from collections import Counter
+          import json
+          from pathlib import Path
+          r=json.loads(Path('report/comparison.json').read_text())
+          b=json.loads(Path('treeui/boot.json').read_text())
+          print('::notice::Exploratory name comparison only; NOT checkvintf, no compatibility verdict.')
+          print('::notice::TreeUI target FCM level='+str(r['treeui_target_level'])+' root='+str(r['treeui_root_source']))
+          print('::notice::TreeUI boot kernel version='+str(b.get('kernel_version')))
+          for m in r['matrices']:
+              c=Counter(x['name_comparison'] for x in m['entries'])
+              print('::notice::'+m['path']+' level='+str(m['level'])+' name counts='+str(dict(c)))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: exploratory-s22-treeui-comparison
+          path: report/comparison.json
+          retention-days: 14

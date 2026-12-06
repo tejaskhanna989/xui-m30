@@ -382,3 +382,11 @@ hypotheses are separated explicitly. No claim of functionality without a test.
 - The S22 inspection failed because the assumed `system_a` logical partition
   was absent. The workflow now tries both suffixed and unsuffixed names and
   still fails closed on any other extraction error; retrying on GitHub.
+- S22 alternate-donor scan succeeded:
+  https://github.com/tejaskhanna989/xui-m30/actions/runs/47651920568.
+  System inventory contains 735 32-bit and 1,169 64-bit regular library names;
+  runtime APEX supplied 13 regular ELF names. The filename-only TreeUI vendor
+  scan reported 57 absent names vs 152 for A55. This is not a linker or ABI
+  compatibility verdict, does not assess APEX activation, namespaces or symbols,
+  and excludes other APEX and symlinks. S22 is a more promising candidate for
+  investigation, not a proven hardware-compatible donor.
