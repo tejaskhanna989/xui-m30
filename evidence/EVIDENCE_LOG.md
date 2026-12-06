@@ -432,3 +432,8 @@ hypotheses are separated explicitly. No claim of functionality without a test.
 - Implemented a read-only TreeUI vendor metadata plan parser for literal
   installer rules. It applies no ownership, capabilities or labels and does not
   model edify control flow; a GitHub staging run will report coverage.
+- TreeUI metadata planning run succeeded:
+  https://github.com/tejaskhanna989/xui-m30/actions/runs/47655089447.
+  The static plan parsed 1,260 vendor rules and 1,224 staged paths, with 51
+  rules matching no staged path and 5 paths uncovered. It does not execute
+  edify or model its conditionals and has not applied metadata; investigating.
