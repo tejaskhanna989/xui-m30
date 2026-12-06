@@ -17,4 +17,4 @@ jobs:
         run: |
           set -euo pipefail
           gh run view 47636242448 --log-failed > "$RUNNER_TEMP/failure.txt"
-          tail -20 "$RUNNER_TEMP/failure.txt" | while IFS= read -r line; do echo "::notice::$line"; done
+          grep -Ei "(extracting system|extracting product|error|failed|space|partition|invalid|denied|mount:)" "$RUNNER_TEMP/failure.txt" | tail -8 | while IFS= read -r line; do echo "::notice::$line"; done
