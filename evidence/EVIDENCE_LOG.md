@@ -495,3 +495,13 @@ hypotheses are separated explicitly. No claim of functionality without a test.
   VINTF inventory and limited vendor ELF names. This donor is an unproven
   candidate: no assumption of smaller size, compatibility or bootability.
   Its firmware, boot, vendor and modem must not be flashed to M30. Run pending.
+- [Alternative A16 donor inspection](https://github.com/tejaskhanna989/xui-m30/actions/runs/47667674688)
+  succeeded. System allocated bytes 5,775,163,392, product 2,017,759,232;
+  logical image sizes 5,850,439,680 and 2,049,069,056 respectively. 685
+  32-bit and 1,048 64-bit regular ELF library names indexed; 59 vendor-needed
+  name/class pairs absent from the limited index (not a linker verdict).
+  Firmware ZIP SHA256 `8e1daa4ec5064edec3a74e63bcb87ae22e636832d1dfb5def4c9d7dacb19b4fb`
+  was computed from this download, not independently authenticated. Even its
+  system allocated size exceeds the plausible stock PIT interpretation; no
+  target capacity is measured. Investigating large directories without deleting
+  donor files or claiming an arbitrary removal would preserve functionality.

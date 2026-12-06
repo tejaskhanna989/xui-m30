@@ -1,0 +1,30 @@
+name: Summarize A16 donor storage
+on:
+  push:
+    paths: ['.github/workflows/a16-size-summary.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  summary:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: a16-treeui-integration-report
+          run-id: 47667674688
+          github-token: ${{ github.token }}
+          path: report
+      - name: Summarize major directories
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          for part in ('system_a', 'product_a'):
+              rows=[]
+              for line in Path('report',part+'-sizes.txt').read_text().splitlines():
+                  size,path=line.split('\t',1)
+                  rel=path.split('/mount',1)[-1] or '/'
+                  if rel.count('/') == 1 and rel != '/': rows.append((int(size),rel))
+              print('::notice::'+part+' top-level allocated bytes '+str(sorted(rows,reverse=True)[:12]))
+          PY
