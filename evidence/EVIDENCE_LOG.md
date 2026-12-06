@@ -233,3 +233,7 @@ hypotheses are separated explicitly. No claim of functionality without a test.
   2.2.0 binary does not support `--select` (the repository's newer CLI does).
   Corrected the job to download the archive and stream-inspect its AP without
   unpacking the large AP tar to disk; retry initiated.
+- Official Samsung donor acquisition and AP tar inventory completed successfully
+  on GitHub: https://github.com/tejaskhanna989/xui-m30/actions/runs/47632841289.
+  This is not a built image or compatibility test; only the JSON inventory is
+  retained as an artifact. A separate job summarizes the two input inventories.

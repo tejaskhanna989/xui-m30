@@ -1,0 +1,44 @@
+name: Summarize inspected port inputs
+on:
+  push:
+    paths:
+      - '.github/workflows/report-summary.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  summarize:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Download TreeUI inventory
+        uses: actions/download-artifact@v4
+        with:
+          name: treeui-inventory
+          run-id: 47632441875
+          github-token: ${{ github.token }}
+          path: treeui
+      - name: Download One UI 7 inventory
+        uses: actions/download-artifact@v4
+        with:
+          name: official-a55-ap-inventory
+          run-id: 47632841289
+          github-token: ${{ github.token }}
+          path: donor
+      - name: Publish inventory summary
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          t=json.loads(Path('treeui/treeui-report.json').read_text())
+          d=json.loads(Path('donor/samsung-ap.json').read_text())
+          lines=['TreeUI archive SHA256: '+t['archive_sha256'],
+                 'M30 BOOT SHA256: '+t['boot']['sha256'],
+                 'A55 archive SHA256: '+d['archive_sha256'],
+                 'A55 AP SHA256: '+d['ap_sha256'],
+                 'A55 AP members: '+', '.join(x['name'] for x in d['members'])]
+          for line in lines:
+              print('::notice::'+line)
+          PY
