@@ -1,0 +1,51 @@
+name: Inspect A55 One UI 7 donor
+on:
+  push:
+    paths:
+      - '.github/workflows/donor-inspect.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install download client
+        run: python3 -m pip install --user gdown==5.2.0
+      - name: Download candidate donor archive
+        run: |
+          set -euo pipefail
+          df -h "$RUNNER_TEMP"
+          python3 -m gdown --id 1dJtLEyc0anG_sJ_wF_k9v9K_3kqeoGCs --output "$RUNNER_TEMP/a55.zip"
+          test -s "$RUNNER_TEMP/a55.zip"
+      - name: Hash and inventory archive without extracting firmware
+        env:
+          DONOR_ARCHIVE: ${{ runner.temp }}/a55.zip
+          DONOR_REPORT: ${{ runner.temp }}/donor-report.json
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, os, zipfile
+          from pathlib import Path
+          path = Path(os.environ['DONOR_ARCHIVE'])
+          h = hashlib.sha256()
+          with path.open('rb') as f:
+              for block in iter(lambda: f.read(1024*1024), b''):
+                  h.update(block)
+          with zipfile.ZipFile(path) as z:
+              files = [{'name': i.filename, 'bytes': i.file_size} for i in z.infolist() if not i.is_dir()]
+          if not any(f['name'].split('/')[-1].startswith('AP_A556BXXU7BYDB') for f in files):
+              raise SystemExit('Expected A556BXXU7BYDB AP not found; donor identity unverified')
+          result = {'archive_sha256': h.hexdigest(), 'archive_bytes': path.stat().st_size,
+                    'entries': files, 'warning': 'Archive inventory only; image contents and compatibility not validated.'}
+          Path(os.environ['DONOR_REPORT']).write_text(json.dumps(result, indent=2) + '\n')
+          print(json.dumps(result, indent=2))
+          PY
+      - name: Upload inventory (no firmware binaries)
+        uses: actions/upload-artifact@v4
+        with:
+          name: a55-donor-inventory
+          path: ${{ runner.temp }}/donor-report.json
+          if-no-files-found: error
+          retention-days: 14
