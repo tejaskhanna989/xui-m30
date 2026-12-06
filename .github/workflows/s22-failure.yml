@@ -1,0 +1,20 @@
+name: Diagnose S22 donor inspection
+on:
+  push:
+    paths: ['.github/workflows/s22-failure.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Publish last failure lines
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          gh run view 47651385328 --log-failed > "$RUNNER_TEMP/failure.txt"
+          grep -Ei "(extracting system|extracting product|error|failed|space|partition|invalid|denied|mount:)" "$RUNNER_TEMP/failure.txt" | tail -8 | while IFS= read -r line; do echo "::notice::$line"; done

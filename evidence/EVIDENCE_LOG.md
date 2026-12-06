@@ -375,3 +375,7 @@ hypotheses are separated explicitly. No claim of functionality without a test.
   them with the TreeUI M305 vendor. The hash is derived from the downloaded
   archive and is not independent authenticity verification. Actual results
   pending. Unit tests pass; no image or device operation performed.
+- S22 archive was downloaded and its super image extracted on GitHub; archive
+  SHA256 `901f44e3a4ebcf30de30ac613228cb70bae66bea9154e0dba7ad18d627e12f41`
+  (computed from the download, not independently authenticated). The system
+  inspection failed; collecting diagnostic details before retrying.
