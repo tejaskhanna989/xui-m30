@@ -124,3 +124,13 @@ target level 3. The donor supplies numbered framework matrices at levels 5, 6,
 matrices for this target is still untested; counts from the comparison are
 **not** required-shim counts or a compatibility result. A complete `checkvintf`
 run with the assembled files and actual properties remains necessary.
+
+### 32-bit vendor concern
+
+The [integration scan](https://github.com/tejaskhanna989/xui-m30/actions/runs/47643499382)
+found 311 regular 32-bit and 347 regular 64-bit TreeUI vendor ELFs. Its A55
+system regular-library index found only 64-bit names, but that index omits
+symlinks and packed APEX. A [follow-up](https://github.com/tejaskhanna989/xui-m30/actions/runs/47644185640)
+inspected the donor runtime APEX; it is still not a linker test. These findings
+make 32-bit userspace availability a high-priority investigation, not proof that
+copying older TreeUI libraries is safe or sufficient.

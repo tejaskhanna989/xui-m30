@@ -351,3 +351,13 @@ hypotheses are separated explicitly. No claim of functionality without a test.
   and include their regular ELF names in the same static triage. This addresses
   a major limitation of the first scan but still cannot test Android linker
   namespaces, symbols, SELinux or boot. Run pending.
+- The donor regular-file index contained 1,132 distinct 64-bit library names
+  and no regular 32-bit library names (system_a; product_a had none in this
+  scan). Symlinks and packed APEX were excluded; this is not proof of absence
+  at runtime: https://github.com/tejaskhanna989/xui-m30/actions/runs/47644149063.
+- Runtime APEX inspection succeeded on GitHub:
+  https://github.com/tejaskhanna989/xui-m30/actions/runs/47644185640. One
+  `com.android.runtime.apex` was inspected (7 regular ELF provider names).
+  The overall limited filename triage still reported 152 absent names. This is
+  not a verified linker failure count; other APEX, symlinks, namespaces and
+  symbol/ABI compatibility remain unresolved.
