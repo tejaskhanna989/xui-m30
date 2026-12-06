@@ -22,7 +22,7 @@ layer-4 blockers, and produce an initial xUI image if static checks permit.*
 | # | Gap | Severity | Evidence / status |
 | --- | --- | --- | --- |
 | 1 | No One UI 7 firmware for Exynos 7904 / M30 | **BLOCKER** for full port | M30's official line ended at One UI 3.1 generation (UNVERIFIED exact build); donor must be from a different SoC. |
-| 2 | Android 15 system vs Android 9/11 vendor | **HIGH** | Donor is Android 15; installed M30 firmware is BL8, likely Android 11 (UNVERIFIED). Treble allows some backward vendor compatibility, but Samsung system images use vendor-specific extensions. Needs VINTF manifest diff. |
+| 2 | Android 15 system vs Android 9/11 vendor | **HIGH** | Donor is Android 15; the previously observed M30 firmware is BL8 and catalogued as Android 10; the current installed ROM is unverified. Treble allows some backward vendor compatibility, but Samsung system images use vendor-specific extensions. Needs VINTF manifest diff. |
 | 3 | Static vs dynamic partitions | **HIGH** | **Verified from `fstab.exynos7904`:** fixed partitions; `SYSTEM`/`VENDOR` are kernel-early-mounted, `system` ext4, `data` f2fs, `/cache` ext4, no `super`. Modern One UI 7 devices commonly use dynamic partitions; donor `fstab` cannot be copied verbatim. |
 | 4 | Kernel generation | **HIGH** | **Verified:** current boot image carries Linux **4.4.177** (built 2021-12-05, GCC 4.9), uncompressed ARM64 `Image`. Android 15-era vendor expectations (GKI 2.0, newer DMABUF/ION, SELinux hooks) are absent. See `evidence/BOOT_IMAGE_ANALYSIS.md`. |
 | 5 | SELinux / sepolicy | **HIGH** | Donor `sepolicy` references classes/permissions absent from M30 vendor; mixing often fails `system_server` early. No policy merge attempted. |
