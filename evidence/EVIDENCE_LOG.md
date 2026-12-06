@@ -237,3 +237,7 @@ hypotheses are separated explicitly. No claim of functionality without a test.
   on GitHub: https://github.com/tejaskhanna989/xui-m30/actions/runs/47632841289.
   This is not a built image or compatibility test; only the JSON inventory is
   retained as an artifact. A separate job summarizes the two input inventories.
+- GitHub input summary completed: the A55 AP contains `super.img.lz4`, and
+  SHA256 hashes of both archives, TreeUI M30 boot and donor AP are now recorded
+  in `evidence/INVENTORY.md`. System partitions remain unextracted; no VINTF
+  compatibility check, assembly or device test has been performed.

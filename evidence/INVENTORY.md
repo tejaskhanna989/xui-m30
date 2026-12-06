@@ -86,3 +86,20 @@ Temporary (outside git): `/tmp/xui-vendor.img.lz4` SHA256
 
 - Do not commit any binary, device dump, serial number or vendor blob to this repo.
 - Update this inventory whenever a new artifact is acquired; always include SHA256.
+
+## GitHub acquisition 2026-12-06
+
+The following are hashes from GitHub Actions inventories, not files stored in
+this repository or independent authenticity verification:
+
+| Artifact | SHA256 |
+| --- | --- |
+| TreeUI+ 0.9.5 archive | `47a447162ffd136999bcb66231edd8763b72f17f935cedb7df9e12b7dcadd405` |
+| TreeUI M30 BOOT (`boot/m30lte.img`) | `15f325f395595a164f2c2d9a38e8c583e74cf54b6087584644b8e653c954f6ae` |
+| Samsung A55 O2C A556BXXU7BYDB firmware archive | `580a31a44de0500c03aa7596e070771a2a5f12c7984bd60a256a1dc0512cae09` |
+| A55 AP tar | `1660d4a6c62108002058206bf77a1f96e754f80b0e6a9e10a06ab48af272c115` |
+
+The A55 AP contains `super.img.lz4` alongside boot/firmware components. Its
+system partitions are not yet extracted or inspected. See the
+[GitHub inventory summary](https://github.com/tejaskhanna989/xui-m30/actions/runs/47633216231).
+Neither archive nor BOOT is a flashable M30 One UI 7 port.
