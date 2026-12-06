@@ -338,3 +338,7 @@ hypotheses are separated explicitly. No claim of functionality without a test.
   readelf errors. 152 needed library/class names were absent from its limited
   regular-file index. This is **not** 152 proven failures: APEX contents,
   symlinks, namespaces and symbol resolution were not evaluated.
+- Added a follow-up reference scan to distinguish names found in TreeUI's old
+  regular system libraries from names absent in the donor/vendor scan. This is
+  not a proposal to copy Android 11 libraries into Android 15; packed APEX,
+  linker namespaces and symbols still require separate validation.

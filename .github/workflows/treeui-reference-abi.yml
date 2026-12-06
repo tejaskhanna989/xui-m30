@@ -1,0 +1,42 @@
+name: Investigate TreeUI system ABI reference
+on:
+  push:
+    paths:
+      - '.github/workflows/treeui-reference-abi.yml'
+      - 'scripts/compare_treeui_reference.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  reference:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: donor-treeui-integration-report
+          run-id: 47643499382
+          github-token: ${{ github.token }}
+          path: report
+      - name: Inspect reference system libraries
+        run: |
+          set -euo pipefail
+          python3 -m pip install --user gdown==5.2.0
+          python3 -m gdown --id 1VcSYYrXE9XUsdSqF8V28SKtiKobd7m5K --output "$RUNNER_TEMP/treeui.zip"
+          python3 scripts/compare_treeui_reference.py "$RUNNER_TEMP/treeui.zip" report/vendor-abi.json --sha256 47a447162ffd136999bcb66231edd8763b72f17f935cedb7df9e12b7dcadd405 --out report/treeui-reference.json
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          d=json.loads(Path('report/treeui-reference.json').read_text())
+          present=[x for x in d['leads'] if x['treeui_regular_system_filename_present']]
+          print('::notice::Historical TreeUI regular-system names found='+str(len(present))+' of '+str(len(d['leads']))+' investigation leads; not proof of compatibility.')
+          for x in sorted(present,key=lambda x:len(x['references']),reverse=True)[:6]:
+              print('::notice::'+str(x['elf_class'])+'-bit '+x['needed']+' referenced by '+str(len(x['references']))+' vendor files')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: treeui-reference-abi-report
+          path: report/treeui-reference.json
+          retention-days: 14
