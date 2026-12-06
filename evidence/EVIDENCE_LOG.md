@@ -519,3 +519,13 @@ hypotheses are separated explicitly. No claim of functionality without a test.
   component hashes. Vendor staging does not apply Android metadata or SELinux;
   component images are deliberately discarded, not a working installation.
   Run pending.
+- [First A16/TreeUI component build](https://github.com/tejaskhanna989/xui-m30/actions/runs/47673352969)
+  produced a temporary 12,538,044,416-byte combined system/product image whose
+  examined tree fields matched. The 749,064,192-byte staged vendor image failed
+  the exact tree audit (1,225 changed paths):
+  [diagnostic](https://github.com/tejaskhanna989/xui-m30/actions/runs/47673980350)
+  shows extraction-time nanosecond mtimes and synthetic root ownership differences.
+  No missing/extra paths or read errors. Modified the disposable build experiment
+  to normalize arbitrary extraction timestamps and root ownership before copying;
+  these synthetic values are explicitly not correct Android metadata. Retest
+  pending. No images retained, no device touched.

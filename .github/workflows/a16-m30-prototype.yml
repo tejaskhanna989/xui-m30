@@ -117,8 +117,20 @@ jobs:
           mountpoint="$RUNNER_TEMP/vendor-mount"
           mkdir "$mountpoint"
           trap 'sudo umount "$mountpoint" 2>/dev/null || true' EXIT
-          # Staging contains files and symlinks but NOT Android metadata. This
-          # deliberately produces a disposable filesystem, not a usable vendor.
+          # Normalize extraction-time timestamps for this disposable filesystem
+          # experiment. The synthetic root owner and timestamps are NOT the
+          # TreeUI installer metadata and make this image non-flashable.
+          sudo python3 - "$vendor" <<'PYNORMALIZE'
+          import os, sys
+          from pathlib import Path
+          root = Path(sys.argv[1])
+          os.chown(root, 0, 0, follow_symlinks=False)
+          epoch = 1609459200000000000
+          for directory, dirs, files in os.walk(root, topdown=False, followlinks=False):
+              for name in dirs + files:
+                  os.utime(Path(directory) / name, ns=(epoch, epoch), follow_symlinks=False)
+              os.utime(directory, ns=(epoch, epoch), follow_symlinks=False)
+          PYNORMALIZE
           bytes=$(du -s -B1 "$vendor" | cut -f1)
           size=$(( ((bytes + bytes / 2 + 268435456 + 4095) / 4096) * 4096 ))
           truncate -s "$size" "$RUNNER_TEMP/prototype-vendor.img"
