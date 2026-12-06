@@ -9,6 +9,7 @@ Usage:
       --matrix <compatibility_matrix.xml> [--out report.md]
 """
 import argparse
+import sys
 import re
 import xml.etree.ElementTree as ET
 
@@ -115,6 +116,7 @@ def check_versions(req, prov):
 
 
 def main():
+    print("WARNING: exploratory comparison only, not a VINTF compatibility verdict; see docs/BRINGUP_STATUS.md", file=sys.stderr)
     ap = argparse.ArgumentParser()
     ap.add_argument("--manifest", required=True, action="append",
                     help="device manifest; repeat for VINTF manifest fragments")

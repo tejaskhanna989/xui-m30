@@ -8,6 +8,7 @@ Produces per-HAL entries with:
 - Android 15 requirement category
 """
 import argparse
+import sys
 import json
 import re
 import xml.etree.ElementTree as ET
@@ -160,6 +161,7 @@ def category_from_name(name):
 
 
 def main():
+    print("WARNING: exploratory comparison only, not a VINTF compatibility verdict; see docs/BRINGUP_STATUS.md", file=sys.stderr)
     ap = argparse.ArgumentParser()
     ap.add_argument("--manifest", action="append", required=True)
     ap.add_argument("--matrix", required=True)

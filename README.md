@@ -11,6 +11,9 @@
 This is a clean project. `~/Projects/m30lte-ios` is treated strictly as **read-only reference**;
 no xUI file, branch, artifact or backup touches it.
 
+> **Current assessment:** No flashable port exists. Historical VINTF counts are
+> exploratory and some source evidence is missing; see [bring-up status](docs/BRINGUP_STATUS.md).
+
 ## Quick index
 
 | Document | Purpose |

@@ -1,5 +1,8 @@
 # E-vendor VINTF Detailed Report
 
+> **Evidence qualification (2026-12-06):** Historical comparison counts below are exploratory, not a VINTF compatibility verdict or a count of required shims. Matrix level applicability, interface/instance matching and the actual One UI 7 donor have not been validated; some source files are absent from this checkout. See [bring-up status](../docs/BRINGUP_STATUS.md). Do not use these counts as a flash or build gate.
+
+
 **Matrix:** `evidence/android15-framework-matrix-202404.xml` (level=202404, type=framework)
 **Manifests:** 16 file(s)
 **Device HAL declarations:** 53

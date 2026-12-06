@@ -1,5 +1,8 @@
 # Three-way vendor compatibility matrix — BL1 vs installed BL8 vs TreeUI+
 
+> **Evidence qualification (2026-12-06):** Historical comparison counts below are exploratory, not a VINTF compatibility verdict or a count of required shims. Matrix level applicability, interface/instance matching and the actual One UI 7 donor have not been validated; some source files are absent from this checkout. See [bring-up status](../docs/BRINGUP_STATUS.md). Do not use these counts as a flash or build gate.
+
+
 **Date:** 2026-12-01. **Method:** static/offline analysis; remote ZIP range reads.
 **No device access, no flash, no reboot, no repartition, no erase.**
 All comparison products are in `evidence/`; every extracted file has a SHA256 in

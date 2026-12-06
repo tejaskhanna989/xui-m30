@@ -1,5 +1,8 @@
 # E-vendor Static Compatibility Validation Report
 
+> **Evidence qualification (2026-12-06):** Historical comparison counts below are exploratory, not a VINTF compatibility verdict or a count of required shims. Matrix level applicability, interface/instance matching and the actual One UI 7 donor have not been validated; some source files are absent from this checkout. See [bring-up status](../docs/BRINGUP_STATUS.md). Do not use these counts as a flash or build gate.
+
+
 **Project:** xUI — One UI 7 port for Galaxy M30 (`m30lte`, SM-M305F)
 **Date:** 2026-12-01
 **Git commit:** `dae9de7` (HEAD)

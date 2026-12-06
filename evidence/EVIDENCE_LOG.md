@@ -127,3 +127,24 @@ hypotheses are separated explicitly. No claim of functionality without a test.
 
 **Not done**
 - No xUI build, no donor firmware download, no device connection, no flash, no boot test. No physical operation authorized or performed.
+
+
+## 2026-12-06 — reproducibility and compatibility review (offline)
+
+**Observed**
+- The checked-in Android 15 matrix declares framework level 202404; no actual
+  One UI 7 donor matrix set has been identified in this checkout.
+- `sha256sum -c evidence/treeui/SHA256SUMS`: 3 entries verify, 12 cannot be
+  opened because their paths are absent. The ignore rules match the missing
+  `device/` and `vendor/` subtrees. Some reported fragments are not listed in
+  the checksum file.
+- The detailed comparator checks name, format and simplified versions, not
+  interface/instance coverage. It is not `checkvintf`. Added warnings to both
+  comparison tools and qualifications to historical reports.
+- Documented remaining evidence and engineering gates in
+  `docs/BRINGUP_STATUS.md`. No device connection, image build or flash.
+
+**Hypothesis / unresolved**
+- Actual donor and target-level VINTF requirements, the necessary compatibility
+  work and boot feasibility remain unknown; historical counts cannot establish
+  them.
