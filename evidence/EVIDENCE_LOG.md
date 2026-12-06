@@ -512,3 +512,10 @@ hypotheses are separated explicitly. No claim of functionality without a test.
   [download and scan](https://github.com/tejaskhanna989/xui-m30/actions/runs/47668269446)
   matched the pinned observed archive hash and prior counts. No independently
   authenticated digest or target device measurements are available.
+- Started an actual (disposable and explicitly non-flashable) component build
+  experiment using the A16 One UI 7 system and product together with staged
+  TreeUI M30 vendor and boot. The workflow constructs ext4 system/product and
+  vendor images, compares them read-only against their inputs, and records
+  component hashes. Vendor staging does not apply Android metadata or SELinux;
+  component images are deliberately discarded, not a working installation.
+  Run pending.
