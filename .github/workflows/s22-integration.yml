@@ -4,6 +4,7 @@ on:
     paths:
       - '.github/workflows/s22-integration.yml'
       - 'scripts/extract_donor_super.py'
+      - 'scripts/inventory_layout.py'
   workflow_dispatch:
 permissions:
   contents: read
@@ -44,7 +45,8 @@ jobs:
         run: |
           set -euo pipefail
           sha=$(sha256sum "$RUNNER_TEMP/firmware.zip" | cut -d' ' -f1)
-          echo "::notice::S22 firmware archive SHA256: $sha (computed from download, not independent authentication)"
+          test "$sha" = 901f44e3a4ebcf30de30ac613228cb70bae66bea9154e0dba7ad18d627e12f41
+          echo "::notice::S22 firmware archive SHA256: $sha (computed from earlier download, not independent authentication)"
           python3 scripts/extract_donor_super.py "$RUNNER_TEMP/firmware.zip" "$RUNNER_TEMP/super.img" --sha256 "$sha" --ap-prefix AP_S901BXXSIFYI3
           rm "$RUNNER_TEMP/firmware.zip"
           file "$RUNNER_TEMP/super.img"
@@ -82,7 +84,10 @@ jobs:
             image="$RUNNER_TEMP/parts/$chosen.img"
             test -s "$image"
             file "$image"
+            echo "::notice::${chosen} logical image bytes=$(stat -c %s "$image")"
             sudo mount -o loop,ro,nosuid,nodev,noexec "$image" "$RUNNER_TEMP/mount"
+            echo "::notice::${chosen} allocated filesystem bytes=$(sudo du -s -B1 "$RUNNER_TEMP/mount" | cut -f1)"
+            sudo python3 scripts/inventory_layout.py "$RUNNER_TEMP/mount" "$RUNNER_TEMP/summary/${part}-layout.json"
             sudo python3 scripts/inventory_mounted_partition.py "$RUNNER_TEMP/mount" "$RUNNER_TEMP/summary/$part.json" "$part"
             sudo python3 scripts/vendor_abi_scan.py index "$RUNNER_TEMP/mount" "$RUNNER_TEMP/summary/${part}-providers.json"
             if [ "$part" = system_a ]; then
@@ -105,6 +110,8 @@ jobs:
           for part in ['system_a', 'system_ext_a', 'product_a']:
               x=json.loads((Path(os.environ['RUNNER_TEMP'])/'summary'/f'{part}-providers.json').read_text())
               print('::notice::'+part+' regular ELF library names by class '+str(dict(Counter(str(p[0]) for p in x['providers']))))
+              layout=Path(os.environ['RUNNER_TEMP'])/'summary'/f'{part}-layout.json'
+              if layout.exists(): print('::notice::'+part+' mountpoint layout '+str(json.loads(layout.read_text())['mountpoints']))
           PY2
       - uses: actions/upload-artifact@v4
         with:
