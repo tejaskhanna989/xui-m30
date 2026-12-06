@@ -257,3 +257,7 @@ hypotheses are separated explicitly. No claim of functionality without a test.
   successfully downloaded and extracted the hash-verified donor super image,
   but its partition inspection step exited 70. No VINTF report was produced.
   Started a read-only diagnostic job to retrieve the failure details.
+- The failure diagnostic showed `system_a` extracted successfully but no
+  `system_ext_a` logical partition exists. Updated the workflow to treat that
+  specific missing optional partition as inventory data, while still failing
+  on other errors; it now extracts and inspects each partition sequentially.

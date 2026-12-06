@@ -51,13 +51,17 @@ jobs:
         run: |
           set -euo pipefail
           mkdir "$RUNNER_TEMP/parts" "$RUNNER_TEMP/summary" "$RUNNER_TEMP/mount"
-          for part in system_a system_ext_a product_a; do
-            echo "Extracting $part"
-            "$RUNNER_TEMP/lpunpack" --partition="$part" "$RUNNER_TEMP/super.img" "$RUNNER_TEMP/parts"
-          done
-          rm "$RUNNER_TEMP/super.img"
           trap 'sudo umount "$RUNNER_TEMP/mount" 2>/dev/null || true' EXIT
           for part in system_a system_ext_a product_a; do
+            echo "Extracting $part"
+            if ! "$RUNNER_TEMP/lpunpack" --partition="$part" "$RUNNER_TEMP/super.img" "$RUNNER_TEMP/parts" >"$RUNNER_TEMP/unpack.log" 2>&1; then
+              cat "$RUNNER_TEMP/unpack.log"
+              if [ "$part" != system_a ] && grep -Fq "Could not find partition: $part" "$RUNNER_TEMP/unpack.log"; then
+                printf '{"partition":"%s","status":"not a separate logical partition"}\n' "$part" > "$RUNNER_TEMP/summary/$part.json"
+                continue
+              fi
+              exit 1
+            fi
             image="$RUNNER_TEMP/parts/$part.img"
             test -s "$image"
             file "$image"
@@ -66,6 +70,7 @@ jobs:
             sudo umount "$RUNNER_TEMP/mount"
             rm "$image"
           done
+          rm "$RUNNER_TEMP/super.img"
           cat "$RUNNER_TEMP/summary/"*.json
       - uses: actions/upload-artifact@v4
         with:
