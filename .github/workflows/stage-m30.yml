@@ -5,6 +5,7 @@ on:
       - '.github/workflows/stage-m30.yml'
       - 'scripts/stage_treeui.py'
       - 'scripts/vendor_metadata.py'
+      - 'scripts/apply_vendor_metadata_experiment.py'
   workflow_dispatch:
 permissions:
   contents: read
@@ -34,6 +35,15 @@ jobs:
           print('::notice::Metadata plan rules='+str(m['rules'])+' paths='+str(m['paths'])+' unmatched rules='+str(len(m['unmatched_rules']))+' uncovered paths='+str(len(m['uncovered_paths'])))
           print('::notice::NON-FLASHABLE staging only; vendor files='+str(d['vendor_file_count'])+', overlay replacements='+str(d['overlay_replacements'])+', installer symlinks='+str(d['installer_symlink_count'])+', skipped archive symlinks='+str(len(d['skipped_archive_symlinks'])))
           PY
+      - name: Apply partial metadata in disposable staging
+        run: |
+          sudo python3 scripts/apply_vendor_metadata_experiment.py "$RUNNER_TEMP/m30-stage" "$RUNNER_TEMP/m30-stage/METADATA_PLAN.json" "$RUNNER_TEMP/m30-stage/METADATA_APPLIED.json"
+          python3 - <<'PY2'
+          import json, os
+          from pathlib import Path
+          d=json.loads((Path(os.environ['RUNNER_TEMP'])/'m30-stage/METADATA_APPLIED.json').read_text())
+          print('::notice::NON-FLASHABLE partial metadata experiment '+str(d['counts']))
+          PY2
       - name: Upload staging report only
         uses: actions/upload-artifact@v4
         with:
@@ -41,5 +51,6 @@ jobs:
           path: |
             ${{ runner.temp }}/m30-stage/NOT_FLASHABLE.json
             ${{ runner.temp }}/m30-stage/METADATA_PLAN.json
+            ${{ runner.temp }}/m30-stage/METADATA_APPLIED.json
           if-no-files-found: error
           retention-days: 14
