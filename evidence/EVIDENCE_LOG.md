@@ -417,3 +417,8 @@ hypotheses are separated explicitly. No claim of functionality without a test.
   gate; the image was discarded. The source used 6,503,200,256 allocated bytes
   and the prototype used a 10,818,420,736-byte estimated size. Neither is a
   measurement of the M30's available partition. Investigating the difference.
+- Audit diagnostics (run 47654176587): 7,422 paths on each tree, zero missing,
+  extra or unreadable entries, identical hardlink grouping, and exactly one
+  differing field: the root directory's mtime. Updated the prototype workflow
+  to restore root mtime (including nanoseconds) via debugfs before rechecking.
+  Retry pending; even a passing tree audit is not a flashability verdict.
