@@ -112,4 +112,4 @@ One UI 7 / Android 15 ([release report](https://www.gsmarena.com/samsung_galaxy_
 A third-party [archive listing](https://addrom.com/collection-combination-stock-rom-for-samsung-galaxy-a55-5g-sm-a556/) claims to host this build; the donor workflow attempts acquisition and reports actual success or failure. It has not been validated and must never be flashed as A55 firmware
 on this M30. `.github/workflows/treeui-inspect.yml` attempts the previously
 catalogued TreeUI+ 0.9.5 download on GitHub and stores only the JSON report.
-Check the actual run result before assuming the download succeeded.
+The TreeUI inventory run succeeded; the [donor download run](https://github.com/tejaskhanna989/xui-m30/actions/runs/47632569645) failed at download, with no donor inventory.

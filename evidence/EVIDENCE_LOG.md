@@ -213,3 +213,7 @@ hypotheses are separated explicitly. No claim of functionality without a test.
 - Added a GitHub job to attempt downloading and hashing a third-party SFR
   archive listed as the selected donor; it inventories the ZIP without
   extracting or executing firmware. No independent source hash is available.
+- The A55 candidate acquisition job failed at the download step before any
+  hash or inventory was produced: https://github.com/tejaskhanna989/xui-m30/actions/runs/47632569645
+  The detailed log endpoint could not be reached from this sandbox, so the
+  failure cause is unknown. The donor was not acquired or validated.
