@@ -26,7 +26,7 @@ board as Exynos 7885 / SM7150; that label is **not** used here.
 
 | Item | Status |
 | --- | --- |
-| Current firmware Android/One UI base | **UNVERIFIED.** Likely Android 11 / One UI 3.1 (M30's last official generation, BL8), but not yet proven from a build.prop or firmware metadata. |
+| Current firmware Android/One UI base | **Not verified on the current device.** A [firmware catalog](https://samfw.com/firmware/SM-M305F/INS/M305FDDU8CVK1) identifies the previously captured M305FDDU8CVK1 stock build as Android 10; a custom installed ROM could differ. TreeUI+ 0.9.5 is an Android 11-based port, not proof of stock Android 11. |
 | Local full stock package | `SAMFW.COM_SM-M305F_INS_M305FDDU1ASBA_fac.zip` — India (INS), **ASBA, BL v1, 2019-02-28**, Android 9 generation. SHA256 `b5d4880cd8ea783521f1eba52cf5563cdea822abdc1b37c557642f4c15bc213e`. |
 | BL version constraint | BL1 firmware cannot be flashed on a BL8 device (Samsung anti-rollback). Package is a **reference only** (partition layout, DTB, vendor layout), not a flashable base. |
 | Boot image hashes | Several distinct BOOT images exist in prior captures (`469c12d2…`, `629843b5…`, `5f2e2aa6…`). **Do not assume the currently flashed image** — verify on device before any operation. |

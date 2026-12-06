@@ -473,3 +473,18 @@ hypotheses are separated explicitly. No claim of functionality without a test.
   This intentionally generous size is not a minimum, nor evidence that it fits
   M30. It is not integrated with TreeUI vendor/boot, has no validated M30 boot
   mount scheme or SELinux policy, and is not a flashable ROM.
+- [Stock firmware PIT inspection](https://github.com/tejaskhanna989/xui-m30/actions/runs/47658268794)
+  downloaded the official M305F INS CVK1 package (SHA256
+  `360983431fc165ac7ead88f3b6e9675413aa736b7b5c14745140070bf47d5889`,
+  computed locally on runner, not independently authenticated) and inspected
+  its `M30LTE_SWA_OPEN.pit` (SHA256
+  `439352e039efd3e9255eb45e2acaf6dfcd072f9655cd26af229789eab4598cc1`).
+  SYSTEM raw block count 7,798,784; BOOT raw block count 65,536. If these are
+  512-byte sectors, SYSTEM would be 3,992,977,408 bytes and BOOT 33,554,432
+  bytes, the latter matching the historical boot capacity. This is a plausible
+  reference interpretation, not proof of the actual device SYSTEM size or
+  geometry. Even under that assumption the unmodified donor allocated system
+  files alone exceed it. No PIT was flashed and repartitioning is not proposed.
+- [Firmware catalog](https://samfw.com/firmware/SM-M305F/INS/M305FDDU8CVK1)
+  describes the previously observed stock build as Android 10. Corrected the
+  earlier speculative Android 11 claim; current installed ROM remains unknown.

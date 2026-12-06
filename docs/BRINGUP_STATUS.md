@@ -175,3 +175,14 @@ comparison passed for the examined fields; the 12,757,938,176-byte prototype was
 discarded. The generous prototype size is not the minimum size and M30 capacity
 is still unknown. This is a filesystem layout experiment, **not** a bootable or
 flashable integration with TreeUI vendor, kernel, mount configuration or policy.
+
+### Stock partition reference
+
+The [stock M305F CVK1 package inspection](https://github.com/tejaskhanna989/xui-m30/actions/runs/47658268794)
+found a PIT SYSTEM block count of 7,798,784. If each block is 512 bytes, this
+suggests 3,992,977,408 bytes; the same assumption yields 33,554,432 bytes for
+BOOT, matching a historical measurement. **This is not a measurement of the
+current phone**, and PIT units/layout are not independently validated. Under
+that assumption, the S22 system's 6,503,200,256 allocated bytes already exceed
+stock SYSTEM before product or ext4 overhead. There is no established safe
+placement for the donor, and the project does not propose repartitioning.
