@@ -229,3 +229,7 @@ hypotheses are separated explicitly. No claim of functionality without a test.
   flash command and retains only AP metadata. The run result is not yet known.
 - The candidate version tuple and O2C region were taken from the published
   firmware listing https://samfw.com/firmware/SM-A556B/O2C/A556BXXU7BYDB.
+- The official-source job initially failed because the selected published
+  2.2.0 binary does not support `--select` (the repository's newer CLI does).
+  Corrected the job to download the archive and stream-inspect its AP without
+  unpacking the large AP tar to disk; retry initiated.

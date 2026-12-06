@@ -20,7 +20,7 @@ jobs:
           mkdir "$RUNNER_TEMP/client"
           unzip -q "$RUNNER_TEMP/client.zip" -d "$RUNNER_TEMP/client"
           find "$RUNNER_TEMP/client" -type f -maxdepth 2 -printf '%p\n'
-      - name: Download historical A55 One UI 7 AP only
+      - name: Download historical A55 One UI 7 archive
         shell: bash
         run: |
           set -euo pipefail
@@ -28,7 +28,7 @@ jobs:
           test -n "$client"
           chmod +x "$client"
           mkdir "$RUNNER_TEMP/donor"
-          "$client" download --model SM-A556B --region O2C --version 'A556BXXU7BYDB/A556BOXM7BYDB/A556BXXU7BYDC' --select ap --out-dir "$RUNNER_TEMP/donor" 2>&1 | tee "$RUNNER_TEMP/download.log" || { tail -c 1000 "$RUNNER_TEMP/download.log" | while IFS= read -r line; do echo "::error::$line"; done; exit 1; }
+          "$client" download --model SM-A556B --region O2C --version 'A556BXXU7BYDB/A556BOXM7BYDB/A556BXXU7BYDC' --out-file "$RUNNER_TEMP/donor/firmware.zip" 2>&1 | tee "$RUNNER_TEMP/download.log" || { tail -c 1000 "$RUNNER_TEMP/download.log" | while IFS= read -r line; do echo "::error::$line"; done; exit 1; }
       - name: Hash and inventory donor AP
         env:
           DONOR_DIR: ${{ runner.temp }}/donor
@@ -36,18 +36,23 @@ jobs:
         shell: bash
         run: |
           python3 - <<'PY'
-          import hashlib,json,os,tarfile
+          import hashlib,json,os,tarfile,zipfile
           from pathlib import Path
-          root=Path(os.environ['DONOR_DIR'])
-          files=[p for p in root.rglob('*') if p.is_file() and p.name.startswith('AP_') and p.name.endswith('.tar.md5')]
-          if len(files)!=1 or 'A556BXXU7BYDB' not in files[0].name:
-              raise SystemExit('Expected one exact candidate AP archive')
-          path=files[0]; h=hashlib.sha256()
+          path=Path(os.environ['DONOR_DIR'])/'firmware.zip'
+          h=hashlib.sha256()
           with path.open('rb') as f:
               for chunk in iter(lambda:f.read(1024*1024),b''): h.update(chunk)
-          with tarfile.open(path, 'r:') as tar:
-              members=[{'name': x.name, 'bytes': x.size} for x in tar if x.isfile()]
-          result={'name':path.name,'bytes':path.stat().st_size,'sha256':h.hexdigest(), 'members':members,
+          with zipfile.ZipFile(path) as z:
+              files=[i for i in z.infolist() if i.filename.split('/')[-1].startswith('AP_A556BXXU7BYDB') and i.filename.endswith('.tar.md5')]
+              if len(files)!=1:
+                  raise SystemExit('Expected one exact candidate AP archive')
+              ap=files[0]; ap_hash=hashlib.sha256()
+              with z.open(ap) as stream:
+                  for chunk in iter(lambda:stream.read(1024*1024),b''): ap_hash.update(chunk)
+              with z.open(ap) as stream, tarfile.open(fileobj=stream,mode='r|') as tar:
+                  members=[{'name': x.name, 'bytes': x.size} for x in tar if x.isfile()]
+          result={'archive_bytes':path.stat().st_size,'archive_sha256':h.hexdigest(),
+                  'ap_name':ap.filename,'ap_bytes':ap.file_size,'ap_sha256':ap_hash.hexdigest(), 'members':members,
                   'warning':'AP inventory only; firmware content, compatibility and flash safety not verified'}
           Path(os.environ['REPORT']).write_text(json.dumps(result,indent=2)+'\n')
           print(json.dumps(result,indent=2))
