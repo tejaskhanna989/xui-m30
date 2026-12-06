@@ -148,3 +148,18 @@ hypotheses are separated explicitly. No claim of functionality without a test.
 - Actual donor and target-level VINTF requirements, the necessary compatibility
   work and boot feasibility remain unknown; historical counts cannot establish
   them.
+
+
+## 2026-12-06 — offline port input preflight
+
+**Observed**
+- Implemented `scripts/port_preflight.py`: inventories extracted system/vendor
+  build properties and VINTF files, computes hashes and checks an optional raw
+  or sparse system image's declared expanded size against supplied capacity.
+- Added unit tests for missing inputs, XML parse errors, sparse headers, size
+  overflow and fail-closed CLI status. No real donor or installed target vendor
+  was available to run through the tool. No build or device operation occurred.
+
+**Limitations / hypothesis**
+- This is a preflight, not a port image, VINTF validator, filesystem validator
+  or authorization to flash. Actual donor compatibility remains unknown.

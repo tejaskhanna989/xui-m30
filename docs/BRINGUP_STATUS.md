@@ -49,3 +49,28 @@ based on these reports.
 
 None of these gates establishes that a port is feasible; device-specific kernel,
 proprietary interfaces and boot-chain compatibility remain substantial risks.
+
+## Offline input preflight
+
+`scripts/port_preflight.py` inventories an **extracted** donor system tree and
+M30 vendor tree. It reads selected build properties, hashes VINTF XML, records
+matrix/manifest levels, and optionally compares the expanded size declared by
+an offline raw or Android sparse system image against a separately measured
+partition capacity. Example (replace paths with your own local files):
+
+```sh
+python3 scripts/port_preflight.py --system /path/to/extracted-system \
+  --vendor /path/to/extracted-vendor --system-image /path/to/system.img \
+  --system-capacity 123456789
+```
+
+The capacity above is an example, **not a device measurement**. Inputs and
+output can contain fingerprints or other sensitive metadata: keep them outside
+git. System, system_ext, product and vendor VINTF inputs may be split across
+multiple partitions; this inventory does not assemble them or check VINTF
+compatibility. The sparse check reads only the header, not its chunk stream;
+a fit result does not establish a valid filesystem. Property values are
+claims in the supplied files, not provenance verification. The tool always
+returns status 1 for a completed report because it cannot approve a build or
+flash; malformed inputs return 2. It never writes to a device or modifies an
+image. Run tests with `python3 -m unittest discover -s tests -v`.
