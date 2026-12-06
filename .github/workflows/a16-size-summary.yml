@@ -25,6 +25,6 @@ jobs:
               for line in Path('report',part+'-sizes.txt').read_text().splitlines():
                   size,path=line.split('\t',1)
                   rel=path.split('/mount',1)[-1] or '/'
-                  if rel.count('/') == 1 and rel != '/': rows.append((int(size),rel))
-              print('::notice::'+part+' top-level allocated bytes '+str(sorted(rows,reverse=True)[:12]))
+                  if (part == 'system_a' and rel.startswith('/system/') and rel.count('/') == 2) or (part == 'product_a' and rel.count('/') == 1 and rel != '/'): rows.append((int(size),rel))
+              print('::notice::'+part+' directory allocated bytes '+str(sorted(rows,reverse=True)[:12]))
           PY

@@ -45,7 +45,8 @@ jobs:
         run: |
           set -euo pipefail
           sha=$(sha256sum "$RUNNER_TEMP/firmware.zip" | cut -d' ' -f1)
-          echo "::notice::A16 firmware archive SHA256: $sha (computed from this download, not independent authentication)"
+          test "$sha" = 8e1daa4ec5064edec3a74e63bcb87ae22e636832d1dfb5def4c9d7dacb19b4fb
+          echo "::notice::A16 firmware archive SHA256: $sha (same as prior download, not independent authentication)"
           python3 scripts/extract_donor_super.py "$RUNNER_TEMP/firmware.zip" "$RUNNER_TEMP/super.img" --sha256 "$sha" --ap-prefix AP_A166BXXU3BYEC
           rm "$RUNNER_TEMP/firmware.zip"
           file "$RUNNER_TEMP/super.img"
