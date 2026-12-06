@@ -1,0 +1,28 @@
+name: Summarize M30 ABI investigation
+on:
+  push:
+    paths: ['.github/workflows/abi-summary.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  summary:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: donor-treeui-integration-report
+          run-id: 47643499382
+          github-token: ${{ github.token }}
+          path: result
+      - name: Summarize unindexed dependencies
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          x=json.loads(Path('result/vendor-abi.json').read_text())
+          print('::notice::Heuristic only: names absent from regular ELF file index; APEX and symlinks omitted; not proof of linker failure.')
+          for item in sorted(x['unresolved_by_filename'], key=lambda i:len(i['references']),reverse=True)[:8]:
+              print('::notice::'+str(item['elf_class'])+' bit '+item['needed']+' referenced by '+str(len(item['references']))+' vendor ELFs')
+          PY

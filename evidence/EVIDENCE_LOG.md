@@ -332,3 +332,9 @@ hypotheses are separated explicitly. No claim of functionality without a test.
 - Added a GitHub workflow to acquire both selected inputs, stage the M30 files
   and run the scan on the same runner. Unit tests pass; run results pending.
 - No flashable ROM, device connection or boot test was produced.
+- Integration scan completed successfully on GitHub:
+  https://github.com/tejaskhanna989/xui-m30/actions/runs/47643499382.
+  It inspected 311 32-bit and 347 64-bit regular vendor ELF files with no
+  readelf errors. 152 needed library/class names were absent from its limited
+  regular-file index. This is **not** 152 proven failures: APEX contents,
+  symlinks, namespaces and symbol resolution were not evaluated.
