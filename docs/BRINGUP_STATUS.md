@@ -186,3 +186,17 @@ current phone**, and PIT units/layout are not independently validated. Under
 that assumption, the S22 system's 6,503,200,256 allocated bytes already exceed
 stock SYSTEM before product or ext4 overhead. There is no established safe
 placement for the donor, and the project does not propose repartitioning.
+
+### Alternative donor investigation: Galaxy A16 5G
+
+The [A16 One UI 7 inventory](https://github.com/tejaskhanna989/xui-m30/actions/runs/47667674688)
+measured 5,775,163,392 allocated bytes for system and 2,017,759,232 for product.
+System is smaller than S22's 6,503,200,256 bytes but still larger than the
+approximately 3,992,977,408-byte SYSTEM suggested by the unverified PIT unit
+interpretation. Product also needs placement. The limited filename scan found
+59 vendor dependency leads, compared to 57 for S22; neither is a linker test.
+The [directory summary](https://github.com/tejaskhanna989/xui-m30/actions/runs/47668269403)
+shows substantial space under system app and priv-app directories. It does not
+establish which apps can safely be removed: framework and package dependencies
+need validation before making a debloat plan. The A16 donor is not a completed
+port and no A16 firmware, boot, vendor, or modem should be flashed on the M30.

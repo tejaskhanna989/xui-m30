@@ -505,3 +505,10 @@ hypotheses are separated explicitly. No claim of functionality without a test.
   system allocated size exceeds the plausible stock PIT interpretation; no
   target capacity is measured. Investigating large directories without deleting
   donor files or claiming an arbitrary removal would preserve functionality.
+- [A16 size breakdown](https://github.com/tejaskhanna989/xui-m30/actions/runs/47668269403):
+  `/system/priv-app` 2,714,308,608 allocated bytes and `/system/app`
+  1,201,594,368; product `/app` 1,069,752,320 and `/priv-app` 895,709,184.
+  Directory counts alone do not establish safe removal or fit. A second
+  [download and scan](https://github.com/tejaskhanna989/xui-m30/actions/runs/47668269446)
+  matched the pinned observed archive hash and prior counts. No independently
+  authenticated digest or target device measurements are available.
