@@ -465,3 +465,11 @@ hypotheses are separated explicitly. No claim of functionality without a test.
   filesystem experiment was added; it overlays donor product read-only at the
   empty donor mountpoint before copying and auditing the combined tree. Its
   result is pending; no device partition size or compatibility is inferred.
+- [Combined system/product experiment](https://github.com/tejaskhanna989/xui-m30/actions/runs/47656860630)
+  succeeded: overlaying the read-only S22 product filesystem at the empty donor
+  root `/product` mountpoint yielded 7,957,839,360 source allocated bytes; a
+  12,757,938,176-byte temporary ext4 prototype compared equivalent on the fields
+  examined (zero changed/missing/extra paths). Only the report was retained.
+  This intentionally generous size is not a minimum, nor evidence that it fits
+  M30. It is not integrated with TreeUI vendor/boot, has no validated M30 boot
+  mount scheme or SELinux policy, and is not a flashable ROM.

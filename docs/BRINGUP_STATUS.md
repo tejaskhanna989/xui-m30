@@ -167,3 +167,11 @@ The installer supports multiple devices and includes A7-specific NXP NFC files;
 this may explain some unmatched rules, but the planner does not execute its
 control flow. It does not apply metadata or validate labels and cannot authorize
 an image build for installation.
+
+A [follow-up combined system/product experiment](https://github.com/tejaskhanna989/xui-m30/actions/runs/47656860630)
+mounted the S22 product image read-only over the donor system's empty root
+`product` directory before creating a temporary ext4 image. The read-only tree
+comparison passed for the examined fields; the 12,757,938,176-byte prototype was
+discarded. The generous prototype size is not the minimum size and M30 capacity
+is still unknown. This is a filesystem layout experiment, **not** a bootable or
+flashable integration with TreeUI vendor, kernel, mount configuration or policy.
