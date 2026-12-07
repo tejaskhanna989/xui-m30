@@ -88,6 +88,22 @@ jobs:
           )
           sudo debugfs -w -R "set_inode_field <2> mtime @$seconds" "$RUNNER_TEMP/prototype-system.img"
           sudo debugfs -w -R "set_inode_field <2> mtime_extra $extra" "$RUNNER_TEMP/prototype-system.img"
+          # Overlay copy-up gives changed parent directories fresh nanosecond
+          # times and may present a non-root root owner. Restore the actual
+          # merged-view fields; the full tree audit remains the final gate.
+          sudo python3 - "$RUNNER_TEMP/combined" "$RUNNER_TEMP/prototype-system.img" <<'PYFIX'
+          import os, subprocess, sys
+          root, image = sys.argv[1:]
+          for rel in ('product', 'product/app', 'system/app', 'system/priv-app'):
+              st=os.stat(os.path.join(root,rel),follow_symlinks=False)
+              seconds,nanos=divmod(st.st_mtime_ns,1000000000)
+              if not 0 <= seconds <= 0x7fffffff: raise SystemExit('unsupported timestamp')
+              for field,value in (('mtime','@'+str(seconds)),('mtime_extra',str(nanos<<2))):
+                  subprocess.run(['debugfs','-w','-R',f'set_inode_field "/{rel}" {field} {value}',image],check=True)
+          st=os.stat(root,follow_symlinks=False)
+          for field,value in (('uid',st.st_uid),('gid',st.st_gid)):
+              subprocess.run(['debugfs','-w','-R',f'set_inode_field <2> {field} {value}',image],check=True)
+          PYFIX
           sudo e2fsck -fn "$RUNNER_TEMP/prototype-system.img"
           sudo mount -o loop,ro,noload,nosuid,nodev,noexec "$RUNNER_TEMP/prototype-system.img" "$RUNNER_TEMP/candidate"
           set +e

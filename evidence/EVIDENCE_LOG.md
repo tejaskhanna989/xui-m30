@@ -591,3 +591,12 @@ hypotheses are separated explicitly. No claim of functionality without a test.
   a temporary ext4 copy. Original donor images are read-only; app functionality,
   dependencies, M30 capacity and bootability are explicitly unverified. Run
   pending; experiment is not an installable ROM.
+- [First trimming experiment](https://github.com/tejaskhanna989/xui-m30/actions/runs/47758566182)
+  removed seven selected app directories only in read-only-backed overlays:
+  allocated bytes fell from 7,792,918,528 to 6,664,269,824 (saved 1,128,648,704).
+  This still exceeds the plausible stock SYSTEM reference and does not establish
+  that the removals are safe. The copy audit failed on five metadata fields;
+  [diagnostic](https://github.com/tejaskhanna989/xui-m30/actions/runs/47759165899)
+  showed root uid/gid and four overlay-modified directory timestamps, with no
+  missing/extra paths or read errors. Adjusted the disposable filesystem
+  experiment to restore these examined fields before re-auditing; result pending.
