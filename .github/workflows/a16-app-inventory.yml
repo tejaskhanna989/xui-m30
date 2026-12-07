@@ -1,0 +1,80 @@
+name: Inventory A16 apps for constrained M30 port
+on:
+  push:
+    paths:
+      - '.github/workflows/a16-app-inventory.yml'
+      - 'scripts/inventory_donor_apps.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download tools and firmware
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y lz4 aapt
+          curl -fsSL -o "$RUNNER_TEMP/client.zip" https://github.com/topjohnwu/samloader-rs/releases/download/2.2.0/samloader-v2.2.0-linux-x86_64.zip
+          echo 'f6029dcce75b8a66acc1975529085c53903f7cdb35505e0ac0a973f2652480ff  '"$RUNNER_TEMP/client.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/client.zip" -d "$RUNNER_TEMP/client"
+          client=$(find "$RUNNER_TEMP/client" -type f -name samloader -print -quit)
+          chmod +x "$client"
+          "$client" download -m SM-A166B -r EUX -v 'A166BXXU3BYEC/A166BOXM3BYEC/A166BXXU3BYEC' -o "$RUNNER_TEMP/firmware.zip"
+          for tool in lpunpack simg2img; do
+            curl -fsSL -o "$RUNNER_TEMP/$tool" "https://raw.githubusercontent.com/ramabondanp/android_tools/46cd9bdc3f4a031fc611381eb6f8c560b88b8e8b/bin/$tool"
+            chmod +x "$RUNNER_TEMP/$tool"
+          done
+          test "$(git hash-object "$RUNNER_TEMP/lpunpack")" = c4b238123a41605363012ce8424c0bdbddd8e4c6
+          test "$(git hash-object "$RUNNER_TEMP/simg2img")" = 7c43bc54e86be93acad4b738cda5da49260d9d02
+          df -h "$RUNNER_TEMP"
+      - name: Extract super image without running firmware
+        shell: bash
+        run: |
+          set -euo pipefail
+          sha=$(sha256sum "$RUNNER_TEMP/firmware.zip" | cut -d' ' -f1)
+          test "$sha" = 8e1daa4ec5064edec3a74e63bcb87ae22e636832d1dfb5def4c9d7dacb19b4fb
+          echo "::notice::A16 firmware archive SHA256: $sha (same as prior download, not independent authentication)"
+          python3 scripts/extract_donor_super.py "$RUNNER_TEMP/firmware.zip" "$RUNNER_TEMP/super.img" --sha256 "$sha" --ap-prefix AP_A166BXXU3BYEC
+          rm "$RUNNER_TEMP/firmware.zip"
+          file "$RUNNER_TEMP/super.img"
+          magic=$(od -An -tx4 -N4 "$RUNNER_TEMP/super.img" | tr -d ' ')
+          if [ "$magic" = ed26ff3a ]; then
+            "$RUNNER_TEMP/simg2img" "$RUNNER_TEMP/super.img" "$RUNNER_TEMP/super.raw"
+            rm "$RUNNER_TEMP/super.img"
+            mv "$RUNNER_TEMP/super.raw" "$RUNNER_TEMP/super.img"
+          fi
+          df -h "$RUNNER_TEMP"
+      - name: Inventory system and product app directories read-only
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/parts" "$RUNNER_TEMP/summary" "$RUNNER_TEMP/mount"
+          trap 'sudo umount "$RUNNER_TEMP/mount" 2>/dev/null || true' EXIT
+          for part in system product; do
+            "$RUNNER_TEMP/lpunpack" --partition="$part" "$RUNNER_TEMP/super.img" "$RUNNER_TEMP/parts"
+            sudo mount -o loop,ro,nosuid,nodev,noexec "$RUNNER_TEMP/parts/$part.img" "$RUNNER_TEMP/mount"
+            sudo python3 scripts/inventory_donor_apps.py "$RUNNER_TEMP/mount" "$part" "$RUNNER_TEMP/summary/$part-apps.json"
+            sudo umount "$RUNNER_TEMP/mount"
+            rm "$RUNNER_TEMP/parts/$part.img"
+          done
+          python3 - <<'PY2'
+          import json, os
+          from pathlib import Path
+          for part in ('system','product'):
+              d=json.loads((Path(os.environ['RUNNER_TEMP'])/'summary'/f'{part}-apps.json').read_text())
+              bad=sum(a['badging']['status']!='ok' for app in d['apps'] for a in app['apks'])
+              top=sorted(d['apps'], key=lambda a:a['allocated_bytes_within_directory'],reverse=True)[:8]
+              print('::notice::'+part+' app directories='+str(len(d['apps']))+' badging errors='+str(bad)+'; largest='+str([(a['directory'],a['allocated_bytes_within_directory']) for a in top]))
+          print('::notice::Inventory is not a removal allowlist or bootability test.')
+          PY2
+      - uses: actions/upload-artifact@v4
+        with:
+          name: a16-app-inventory-report
+          path: ${{ runner.temp }}/summary/*.json
+          if-no-files-found: error
+          retention-days: 14

@@ -579,3 +579,7 @@ hypotheses are separated explicitly. No claim of functionality without a test.
   independently observed in that run; a separate download diagnostic reported
   Drive quota exhaustion. Thus the actual combined build with labels remains
   untested. No device touched and no flashable ROM produced.
+- Added read-only APK manifest and directory space inventory for the A16 donor,
+  independent of the currently quota-blocked TreeUI archive. This identifies
+  sizing and declared `uses-library` leads without inventing a removal allowlist
+  or modifying firmware. Tests pass locally; GitHub run pending.
