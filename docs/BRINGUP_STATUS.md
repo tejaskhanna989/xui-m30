@@ -258,3 +258,12 @@ SYSTEM interpretation. It is not established that those apps can safely be
 removed. A05s is a Qualcomm donor, so platform and vendor compatibility cannot
 be assumed; no A05s boot/vendor/modem is appropriate to flash on M30. No tested
 or flashable ROM was produced.
+
+A [fixed-size A05s experiment](https://github.com/tejaskhanna989/xui-m30/actions/runs/47777156169)
+placed the untrimmed combined system/product tree into a 7 GiB temporary ext4
+image; the examined tree fields matched, and `df` reported about 1.36 GB free.
+This is **not** a recommended partition size, a validated M30 layout or a ROM
+ready to flash. The user reports a verified backup and recovery, but the phone
+has not been resized. No repartitioning or device operation has been performed.
+The [A05s/TreeUI VINTF comparison](https://github.com/tejaskhanna989/xui-m30/actions/runs/47777854880)
+is still name-only and not a compatibility check.

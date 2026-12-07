@@ -655,3 +655,8 @@ hypotheses are separated explicitly. No claim of functionality without a test.
   recommendation to resize or a tested M30 layout; actual capacity, kernel,
   product mount behavior and Android compatibility remain unknown. Image
   discarded. Added an A05s-to-TreeUI VINTF name inventory; result pending.
+- [A05s/TreeUI VINTF name inventory](https://github.com/tejaskhanna989/xui-m30/actions/runs/47777854880)
+  completed: A05s framework matrices include levels 5, 6, 7, 8, 202404 and a
+  matrix without a level; TreeUI root vendor target is level 3. This is a
+  name/format inventory only; it is not `checkvintf` and does not determine
+  compatibility or mandatory shim count.
