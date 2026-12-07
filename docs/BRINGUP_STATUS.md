@@ -235,3 +235,15 @@ failed at TreeUI staging before it could exercise the new step. A separate
 [download diagnostic](https://github.com/tejaskhanna989/xui-m30/actions/runs/47757061259)
 reported the TreeUI Drive file's download quota was exceeded. The earlier build
 without this new xattr step succeeded as a copy experiment only.
+
+### Disposable space-reduction experiment
+
+A [GitHub test](https://github.com/tejaskhanna989/xui-m30/actions/runs/47759219409)
+removed seven selected app directories from throwaway, read-only-backed overlay
+views and built a temporary ext4 image. The resulting source view was
+6,664,269,824 allocated bytes, down 1,128,648,704, and its filesystem copy
+comparison passed. This remains well above the approximately 3.99 GB SYSTEM
+reference interpretation, and **none of the removals has been validated as safe
+for boot or app functionality**. No image was retained or made flashable.
+The [APK inventory](https://github.com/tejaskhanna989/xui-m30/actions/runs/47757891368)
+is incomplete (72 system APK badging errors) and is not a removal allowlist.

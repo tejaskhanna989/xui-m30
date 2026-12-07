@@ -600,3 +600,11 @@ hypotheses are separated explicitly. No claim of functionality without a test.
   showed root uid/gid and four overlay-modified directory timestamps, with no
   missing/extra paths or read errors. Adjusted the disposable filesystem
   experiment to restore these examined fields before re-auditing; result pending.
+- [Trim experiment retry](https://github.com/tejaskhanna989/xui-m30/actions/runs/47759219409)
+  passed the full tree-copy audit after restoring overlay-induced metadata
+  differences. Seven selected app directories were omitted only in throwaway
+  overlay views; allocated source fell to 6,664,269,824 bytes. No Android
+  dependency analysis proves these omissions safe, and the resulting temporary
+  image was discarded. Even source allocation still exceeds the approximate
+  3,992,977,408-byte stock PIT interpretation; this does not solve M30 fit,
+  correct policy or boot. No device access or flashable ROM.
