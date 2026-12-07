@@ -20,6 +20,12 @@ jobs:
           run-id: 47643499382
           github-token: ${{ github.token }}
           path: vendor-reference
+      - uses: actions/download-artifact@v4
+        with:
+          name: treeui-vintf-boot-metadata
+          run-id: 47641040553
+          github-token: ${{ github.token }}
+          path: treeui-reference
       - name: Download tools and firmware
         shell: bash
         run: |
@@ -65,6 +71,7 @@ jobs:
           for part in system product; do
             "$RUNNER_TEMP/lpunpack" --partition="$part" "$RUNNER_TEMP/super.img" "$RUNNER_TEMP/parts"
             sudo mount -o loop,ro,nosuid,nodev,noexec "$RUNNER_TEMP/parts/$part.img" "$RUNNER_TEMP/mount"
+            sudo python3 scripts/inventory_mounted_partition.py "$RUNNER_TEMP/mount" "$RUNNER_TEMP/summary/$part-vintf.json" "$part"
             sudo python3 scripts/vendor_abi_scan.py index "$RUNNER_TEMP/mount" "$RUNNER_TEMP/summary/$part-providers.json"
             if [ "$part" = system ]; then sudo python3 scripts/inventory_apex.py "$RUNNER_TEMP/mount" "$RUNNER_TEMP/summary/apex-providers.json"; fi
             sudo python3 scripts/inventory_donor_apps.py "$RUNNER_TEMP/mount" "$part" "$RUNNER_TEMP/summary/$part-apps.json"
@@ -90,6 +97,15 @@ jobs:
           print('::notice::A05s filenames match '+str(matches)+' of '+str(len(old))+' A55-era missing-name leads; not total dependency failures or linker validation.')
           print('::notice::Inventory is not a removal allowlist or bootability test.')
           PY2
+      - name: Compare A05s and TreeUI VINTF names only
+        run: |
+          python3 scripts/compare_port_vintf.py "$RUNNER_TEMP/summary/system-vintf.json" treeui-reference/vendor-vintf.json > "$RUNNER_TEMP/summary/vintf-name-comparison.json"
+          python3 - <<'PYVINTF'
+          import json,os
+          from pathlib import Path
+          d=json.loads((Path(os.environ['RUNNER_TEMP'])/'summary/vintf-name-comparison.json').read_text())
+          print('::notice::A05s framework matrix levels '+str([x['level'] for x in d['matrices']])+' TreeUI target '+str(d['treeui_target_level'])+'; name-only, not checkvintf.')
+          PYVINTF
       - uses: actions/upload-artifact@v4
         with:
           name: a05s-app-inventory-report

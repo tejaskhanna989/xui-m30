@@ -647,3 +647,11 @@ hypotheses are separated explicitly. No claim of functionality without a test.
   system/product ext4 build test with no app removals, to measure filesystem
   usage and run a tree comparison. This is a laboratory size, not a recommended
   partition layout or evidence of current device capacity. Run pending.
+- [Fixed-size A05s build](https://github.com/tejaskhanna989/xui-m30/actions/runs/47777156169)
+  fit the untrimmed system/product tree into a temporary 7 GiB
+  (7,516,192,768-byte) ext4 image and passed the tree audit. `df` reported
+  5,939,171,328 bytes used and 1,358,684,160 available within a filesystem
+  reporting 7,314,632,704 total bytes. This is a laboratory observation, not a
+  recommendation to resize or a tested M30 layout; actual capacity, kernel,
+  product mount behavior and Android compatibility remain unknown. Image
+  discarded. Added an A05s-to-TreeUI VINTF name inventory; result pending.
