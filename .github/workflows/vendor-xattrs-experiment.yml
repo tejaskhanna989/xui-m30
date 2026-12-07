@@ -1,0 +1,48 @@
+name: Test TreeUI vendor xattrs (non-flashable)
+on:
+  push:
+    paths: ['.github/workflows/vendor-xattrs-experiment.yml', 'scripts/experimental_vendor_xattrs.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  experiment:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Stage confirmed TreeUI files and metadata plan
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y e2fsprogs
+          python3 -m pip install --user gdown==5.2.0
+          python3 -m gdown --id 1VcSYYrXE9XUsdSqF8V28SKtiKobd7m5K --output "$RUNNER_TEMP/treeui.zip"
+          sha=47a447162ffd136999bcb66231edd8763b72f17f935cedb7df9e12b7dcadd405
+          python3 scripts/stage_treeui.py "$RUNNER_TEMP/treeui.zip" "$RUNNER_TEMP/stage" --sha256 "$sha"
+          python3 scripts/vendor_metadata.py "$RUNNER_TEMP/treeui.zip" "$RUNNER_TEMP/stage/vendor" --sha256 "$sha" --report "$RUNNER_TEMP/stage/plan.json"
+          sudo python3 scripts/apply_vendor_metadata_experiment.py "$RUNNER_TEMP/stage" "$RUNNER_TEMP/stage/plan.json" "$RUNNER_TEMP/stage/posix.json"
+          rm "$RUNNER_TEMP/treeui.zip"
+      - name: Build throwaway vendor ext4 and apply xattrs
+        run: |
+          set -euo pipefail
+          vendor="$RUNNER_TEMP/stage/vendor"
+          size=$(sudo du -s -B1 "$vendor" | cut -f1)
+          size=$(( ((size + size / 2 + 268435456 + 4095) / 4096) * 4096 ))
+          truncate -s "$size" "$RUNNER_TEMP/vendor-experiment.img"
+          sudo mke2fs -q -F -t ext4 -b 4096 -m 0 -O '^64bit,^metadata_csum,^orphan_file' -d "$vendor" "$RUNNER_TEMP/vendor-experiment.img"
+          sudo python3 scripts/experimental_vendor_xattrs.py "$RUNNER_TEMP/vendor-experiment.img" "$RUNNER_TEMP/stage/plan.json" "$RUNNER_TEMP/stage/xattrs.json"
+          sudo e2fsck -fn "$RUNNER_TEMP/vendor-experiment.img"
+          python3 - <<'PY'
+          import json,os
+          from pathlib import Path
+          d=json.loads((Path(os.environ['RUNNER_TEMP'])/'stage/xattrs.json').read_text())
+          print('::notice::NON-FLASHABLE xattrs experiment: '+str(d['counts']))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: treeui-vendor-xattrs-experiment-report
+          path: |
+            ${{ runner.temp }}/stage/posix.json
+            ${{ runner.temp }}/stage/xattrs.json
+          retention-days: 14

@@ -553,3 +553,9 @@ hypotheses are separated explicitly. No claim of functionality without a test.
   directories, edify control flow and runtime compatibility remain unresolved.
   Outputs remain deliberately non-flashable and were discarded. A passing tree
   audit verifies copy fidelity to the experimental source, not correctness.
+- Implemented offline, disposable ext4 xattr experimentation based on the
+  unverified TreeUI static metadata plan. The tool writes and reads back
+  planned SELinux labels and nonzero capability masks for regular files and
+  directories; symlinks and uncovered paths remain unresolved. This does not
+  model installer control flow, validate policy, or authorize flashing. Local
+  synthetic ext4 tests pass; GitHub test on the real TreeUI staging is pending.
