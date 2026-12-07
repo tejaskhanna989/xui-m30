@@ -608,3 +608,11 @@ hypotheses are separated explicitly. No claim of functionality without a test.
   image was discarded. Even source allocation still exceeds the approximate
   3,992,977,408-byte stock PIT interpretation; this does not solve M30 fit,
   correct policy or boot. No device access or flashable ROM.
+- Began a new disposable One UI 7 filesystem build using the smaller-package
+  Galaxy A05s SM-A057F XXV A057FXXU9DYE5 donor described in
+  [firmware listing](https://samfw.com/firmware/SM-A057F/XXV/A057FXXU9DYE5).
+  Archive download size does not establish installed size or compatibility.
+  The workflow attempts read-only combined system/product conversion and tree
+  audit; it does not use A05s boot/vendor/modem, does not produce a flashable
+  artifact, and cannot stage TreeUI while its source remains quota-blocked.
+  GitHub run pending.
