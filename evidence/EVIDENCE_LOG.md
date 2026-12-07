@@ -616,3 +616,14 @@ hypotheses are separated explicitly. No claim of functionality without a test.
   audit; it does not use A05s boot/vendor/modem, does not produce a flashable
   artifact, and cannot stage TreeUI while its source remains quota-blocked.
   GitHub run pending.
+- [A05s system/product prototype](https://github.com/tejaskhanna989/xui-m30/actions/runs/47764481517)
+  succeeded as a read-only filesystem-copy experiment, with 5,956,665,344
+  combined allocated source bytes and a temporary 10,089,705,472-byte ext4
+  image (generous estimate, discarded). Logical image sizes: system
+  4,466,130,944, product 1,572,642,816 bytes. Archive SHA256
+  `85e2f56752ab0a8643a6484fb18819b6191dd578e9d97c81391beec91f8f9f2d` is
+  locally computed, not independently authenticated; pinned for repeatability.
+  This Qualcomm donor is a candidate, not proven compatible with Exynos M30,
+  and no A05s firmware, boot or vendor may be flashed to M30. Added a follow-up
+  app and ELF-name inventory against the saved prior vendor-dependency leads;
+  no total linker verdict is possible from those leads. Result pending.
