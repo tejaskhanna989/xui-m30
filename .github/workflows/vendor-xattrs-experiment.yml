@@ -14,6 +14,7 @@ jobs:
       - name: Stage confirmed TreeUI files and metadata plan
         run: |
           set -euo pipefail
+          trap 'echo "::error::Stage failure at line $LINENO (see job log)"' ERR
           sudo apt-get update -qq
           sudo apt-get install -y e2fsprogs
           python3 -m pip install --user gdown==5.2.0
