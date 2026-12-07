@@ -1,0 +1,29 @@
+name: Diagnose trimmed filesystem audit
+on:
+  push:
+    paths: ['.github/workflows/trim-diagnostic.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: a16-trim-prototype-report
+          run-id: 47758566182
+          github-token: ${{ github.token }}
+          path: report
+      - run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          d=json.loads(Path('report/tree-comparison.json').read_text())
+          print('::notice::counts '+str({k:d[k] for k in ['source_entries','candidate_entries','missing_count','extra_count','changed_count','source_error_count','candidate_error_count','hardlink_groups_match']}))
+          print('::notice::changed '+str(d['changed_sample'][:20]))
+          print('::notice::missing '+str(d['missing_sample'][:20]))
+          print('::notice::extra '+str(d['extra_sample'][:20]))
+          print('::notice::errors '+str(d['source_errors'][:10])+str(d['candidate_errors'][:10]))
+          PY
