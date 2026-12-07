@@ -18,7 +18,10 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y e2fsprogs
           python3 -m pip install --user gdown==5.2.0
-          python3 -m gdown --id 1VcSYYrXE9XUsdSqF8V28SKtiKobd7m5K --output "$RUNNER_TEMP/treeui.zip"
+          if ! python3 -m gdown --id 1VcSYYrXE9XUsdSqF8V28SKtiKobd7m5K --output "$RUNNER_TEMP/treeui.zip" 2> "$RUNNER_TEMP/gdown-error.txt"; then
+            echo "::error::TreeUI download failed: $(tail -c 1200 "$RUNNER_TEMP/gdown-error.txt" | tr '\n' ' ')"
+            exit 1
+          fi
           sha=47a447162ffd136999bcb66231edd8763b72f17f935cedb7df9e12b7dcadd405
           python3 scripts/stage_treeui.py "$RUNNER_TEMP/treeui.zip" "$RUNNER_TEMP/stage" --sha256 "$sha"
           python3 scripts/vendor_metadata.py "$RUNNER_TEMP/treeui.zip" "$RUNNER_TEMP/stage/vendor" --sha256 "$sha" --report "$RUNNER_TEMP/stage/plan.json"
