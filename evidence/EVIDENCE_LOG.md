@@ -583,3 +583,11 @@ hypotheses are separated explicitly. No claim of functionality without a test.
   independent of the currently quota-blocked TreeUI archive. This identifies
   sizing and declared `uses-library` leads without inventing a removal allowlist
   or modifying firmware. Tests pass locally; GitHub run pending.
+- [A16 APK inventory](https://github.com/tejaskhanna989/xui-m30/actions/runs/47757891368)
+  completed: 306 system app directories (72 APK badging errors) and 35 product
+  app directories (one badging error). This is incomplete dependency data, not
+  a list of safe removals. Added a separate disposable overlayfs-based size
+  experiment omitting seven large app directories, then building and comparing
+  a temporary ext4 copy. Original donor images are read-only; app functionality,
+  dependencies, M30 capacity and bootability are explicitly unverified. Run
+  pending; experiment is not an installable ROM.
