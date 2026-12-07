@@ -1,0 +1,117 @@
+name: Test fixed-size A05s system and product prototype
+on:
+  push:
+    paths:
+      - '.github/workflows/a05s-fixed-capacity.yml'
+      - 'scripts/compare_fs_trees.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download tools and firmware
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y lz4 e2fsprogs
+          curl -fsSL -o "$RUNNER_TEMP/client.zip" https://github.com/topjohnwu/samloader-rs/releases/download/2.2.0/samloader-v2.2.0-linux-x86_64.zip
+          echo 'f6029dcce75b8a66acc1975529085c53903f7cdb35505e0ac0a973f2652480ff  '"$RUNNER_TEMP/client.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/client.zip" -d "$RUNNER_TEMP/client"
+          client=$(find "$RUNNER_TEMP/client" -type f -name samloader -print -quit)
+          chmod +x "$client"
+          "$client" download -m SM-A057F -r XXV -v 'A057FXXU9DYE5/A057FOLM9DYE5/A057FXXU9DYE5' -o "$RUNNER_TEMP/firmware.zip"
+          for tool in lpunpack simg2img; do
+            curl -fsSL -o "$RUNNER_TEMP/$tool" "https://raw.githubusercontent.com/ramabondanp/android_tools/46cd9bdc3f4a031fc611381eb6f8c560b88b8e8b/bin/$tool"
+            chmod +x "$RUNNER_TEMP/$tool"
+          done
+          test "$(git hash-object "$RUNNER_TEMP/lpunpack")" = c4b238123a41605363012ce8424c0bdbddd8e4c6
+          test "$(git hash-object "$RUNNER_TEMP/simg2img")" = 7c43bc54e86be93acad4b738cda5da49260d9d02
+          df -h "$RUNNER_TEMP"
+      - name: Extract super image without running firmware
+        shell: bash
+        run: |
+          set -euo pipefail
+          sha=$(sha256sum "$RUNNER_TEMP/firmware.zip" | cut -d' ' -f1)
+          test "$sha" = 85e2f56752ab0a8643a6484fb18819b6191dd578e9d97c81391beec91f8f9f2d
+          echo "::notice::A05s firmware archive SHA256: $sha (computed from download, not independent authentication)"
+          python3 scripts/extract_donor_super.py "$RUNNER_TEMP/firmware.zip" "$RUNNER_TEMP/super.img" --sha256 "$sha" --ap-prefix AP_A057FXXU9DYE5
+          rm "$RUNNER_TEMP/firmware.zip"
+          file "$RUNNER_TEMP/super.img"
+          magic=$(od -An -tx4 -N4 "$RUNNER_TEMP/super.img" | tr -d ' ')
+          if [ "$magic" = ed26ff3a ]; then
+            "$RUNNER_TEMP/simg2img" "$RUNNER_TEMP/super.img" "$RUNNER_TEMP/super.raw"
+            rm "$RUNNER_TEMP/super.img"
+            mv "$RUNNER_TEMP/super.raw" "$RUNNER_TEMP/super.img"
+          fi
+          df -h "$RUNNER_TEMP"
+      - name: Extract A05s system partition and create ext4 prototype
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/parts" "$RUNNER_TEMP/summary" "$RUNNER_TEMP/source" "$RUNNER_TEMP/candidate"
+          trap 'sudo umount "$RUNNER_TEMP/candidate" 2>/dev/null || true; sudo umount "$RUNNER_TEMP/source/product" 2>/dev/null || true; sudo umount "$RUNNER_TEMP/source" 2>/dev/null || true' EXIT
+          "$RUNNER_TEMP/lpunpack" --partition=system "$RUNNER_TEMP/super.img" "$RUNNER_TEMP/parts"
+          "$RUNNER_TEMP/lpunpack" --partition=product "$RUNNER_TEMP/super.img" "$RUNNER_TEMP/parts"
+          rm "$RUNNER_TEMP/super.img"
+          file "$RUNNER_TEMP/parts/system.img" "$RUNNER_TEMP/parts/product.img"
+          echo "::notice::A05s system image bytes=$(stat -c %s "$RUNNER_TEMP/parts/system.img"), product image bytes=$(stat -c %s "$RUNNER_TEMP/parts/product.img")"
+          sudo mount -o loop,ro,nosuid,nodev,noexec "$RUNNER_TEMP/parts/system.img" "$RUNNER_TEMP/source"
+          # Overlay the donor product filesystem read-only at the donor's empty
+          # root mountpoint; mke2fs copies that combined view, never the device.
+          test -d "$RUNNER_TEMP/source/product"
+          test ! -L "$RUNNER_TEMP/source/product"
+          test -z "$(sudo find "$RUNNER_TEMP/source/product" -mindepth 1 -maxdepth 1 -print -quit)"
+          sudo mount -o loop,ro,nosuid,nodev,noexec "$RUNNER_TEMP/parts/product.img" "$RUNNER_TEMP/source/product"
+          source_bytes=$(sudo du -s -B1 "$RUNNER_TEMP/source" | cut -f1)
+          # Experimental fixed 7 GiB image, NOT a target sizing recommendation.
+          # The device layout, mount strategy and actual capacity are unknown.
+          size=$((7 * 1024 * 1024 * 1024))
+          echo "::notice::Source allocated bytes=$source_bytes, prototype bytes=$size; M30 partition capacity unknown."
+          truncate -s "$size" "$RUNNER_TEMP/prototype-system.img"
+          sudo mke2fs -q -F -t ext4 -b 4096 -m 0 -O '^64bit,^metadata_csum,^orphan_file' -d "$RUNNER_TEMP/source" "$RUNNER_TEMP/prototype-system.img"
+          # mke2fs changes the root mtime when it creates lost+found. Restore
+          # nanosecond precision in inode 2; still verify every field below.
+          read -r seconds extra < <(python3 - "$RUNNER_TEMP/source" <<'PYTIME'
+          import os, sys
+          ns = os.stat(sys.argv[1]).st_mtime_ns
+          seconds, nanos = divmod(ns, 1000000000)
+          if seconds < 0 or seconds > 0x7fffffff:
+              raise SystemExit('unsupported root timestamp epoch')
+          print(seconds, nanos << 2)
+          PYTIME
+          )
+          sudo debugfs -w -R "set_inode_field <2> mtime @$seconds" "$RUNNER_TEMP/prototype-system.img"
+          sudo debugfs -w -R "set_inode_field <2> mtime_extra $extra" "$RUNNER_TEMP/prototype-system.img"
+          sudo e2fsck -fn "$RUNNER_TEMP/prototype-system.img"
+          sudo mount -o loop,ro,noload,nosuid,nodev,noexec "$RUNNER_TEMP/prototype-system.img" "$RUNNER_TEMP/candidate"
+          df -B1 --output=size,used,avail "$RUNNER_TEMP/candidate" | tee "$RUNNER_TEMP/summary/ext4-usage.txt"
+          echo "::notice::Experimental ext4 usage $(df -B1 --output=size,used,avail "$RUNNER_TEMP/candidate" | tail -1 | xargs); actual M30 capacity unknown."
+          set +e
+          sudo python3 scripts/compare_fs_trees.py "$RUNNER_TEMP/source" "$RUNNER_TEMP/candidate" --report "$RUNNER_TEMP/summary/tree-comparison.json"
+          status=$?
+          set -e
+          if [ "$status" -gt 1 ]; then exit "$status"; fi
+          sudo umount "$RUNNER_TEMP/candidate"
+          sudo umount "$RUNNER_TEMP/source/product"
+          sudo umount "$RUNNER_TEMP/source"
+          printf '%s\n' "$status" > "$RUNNER_TEMP/summary/comparison-status.txt"
+          python3 - <<'PY2'
+          import json, os
+          from pathlib import Path
+          d=json.loads((Path(os.environ['RUNNER_TEMP'])/'summary/tree-comparison.json').read_text())
+          print('::notice::NON-FLASHABLE system-product prototype; comparison equivalent='+str(d['equivalent'])+'; changed='+str(d['changed_count'])+'; missing='+str(d['missing_count'])+'; extra='+str(d['extra_count']))
+          PY2
+      - name: Retain report only; never publish prototype firmware
+        uses: actions/upload-artifact@v4
+        with:
+          name: a05s-fixed-capacity-report
+          path: ${{ runner.temp }}/summary/*
+          if-no-files-found: error
+          retention-days: 14
+      - name: Fail when filesystem tree comparison differs
+        run: test "$(cat "$RUNNER_TEMP/summary/comparison-status.txt")" = 0

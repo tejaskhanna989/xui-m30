@@ -641,3 +641,9 @@ hypotheses are separated explicitly. No claim of functionality without a test.
   5,391,941,632 bytes (saved 564,723,712), still above the hypothetical
   3,992,977,408-byte stock SYSTEM size. Removal safety and compatibility were
   not established. Image discarded; no flashable ROM or device operation.
+- User reports the M30 has not been resized yet and that backup and recovery
+  are verified (user report, not independently checked). No repartitioning is
+  authorized or performed. Added a fixed **7 GiB disposable** A05s combined
+  system/product ext4 build test with no app removals, to measure filesystem
+  usage and run a tree comparison. This is a laboratory size, not a recommended
+  partition layout or evidence of current device capacity. Run pending.
