@@ -565,3 +565,11 @@ hypotheses are separated explicitly. No claim of functionality without a test.
   to recreate empty placeholder paths from the existing metadata-plan artifact
   and test xattr encoding/readback on a synthetic ext4 image; no TreeUI firmware
   file content or flashable image is produced. Result pending.
+- [Synthetic xattr test](https://github.com/tejaskhanna989/xui-m30/actions/runs/47757137683)
+  used real TreeUI plan paths but empty placeholder files: 1,033 SELinux labels
+  were written and read back, 1,033 zero capability entries skipped, 186
+  symlinks skipped, five uncovered paths and 51 unmatched rules. This tests
+  ext4 encoding/readback, not actual vendor file content or label correctness.
+  Added the xattr step to the disposable A16/TreeUI build; a real build cannot
+  currently complete while the TreeUI download is quota-blocked. No flashable
+  artifact or device operation.

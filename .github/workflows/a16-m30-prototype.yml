@@ -160,6 +160,12 @@ jobs:
           sudo cp "$RUNNER_TEMP/m30-stage/METADATA_APPLIED.json" "$RUNNER_TEMP/summary/vendor-metadata-applied.json"
           echo "::notice::NON-FLASHABLE vendor prototype bytes=$size; staged metadata incomplete; comparison status=$status"
           test "$status" -le 1
+      - name: Apply experimental vendor xattrs offline
+        run: |
+          set -euo pipefail
+          sudo python3 scripts/experimental_vendor_xattrs.py "$RUNNER_TEMP/prototype-vendor.img" "$RUNNER_TEMP/m30-stage/METADATA_PLAN.json" "$RUNNER_TEMP/summary/vendor-xattrs.json"
+          sudo e2fsck -fn "$RUNNER_TEMP/prototype-vendor.img"
+          echo '::notice::Experimental xattrs are based on an unverified static plan; symlink labels and Android policy remain unresolved.'
       - name: Record component hashes and fail-closed status
         shell: bash
         run: |
@@ -177,7 +183,7 @@ jobs:
               components[name]={'size_bytes':path.stat().st_size, 'sha256':h.hexdigest()}
           out={'status':'NON-FLASHABLE DISPOSABLE PROTOTYPE', 'components':components,
                'blockers':['unverified M30 system capacity and product mount',
-                           'vendor metadata only partially applied; symlinks, capabilities and SELinux not applied',
+                           'vendor xattrs based on unverified static plan; symlink attributes and SELinux policy unresolved',
                            'kernel, VINTF, linker, policy and boot compatibility not validated'],
                'note':'Component files are discarded; hashes identify this experiment only.'}
           (root/'summary/component-manifest.json').write_text(json.dumps(out,indent=2)+'\n')
