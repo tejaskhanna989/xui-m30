@@ -1,0 +1,130 @@
+name: Test disposable trimmed A05s One UI 7 filesystem
+on:
+  push:
+    paths:
+      - '.github/workflows/a05s-trim-prototype.yml'
+      - 'scripts/compare_fs_trees.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download tools and firmware
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y lz4 e2fsprogs
+          curl -fsSL -o "$RUNNER_TEMP/client.zip" https://github.com/topjohnwu/samloader-rs/releases/download/2.2.0/samloader-v2.2.0-linux-x86_64.zip
+          echo 'f6029dcce75b8a66acc1975529085c53903f7cdb35505e0ac0a973f2652480ff  '"$RUNNER_TEMP/client.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/client.zip" -d "$RUNNER_TEMP/client"
+          client=$(find "$RUNNER_TEMP/client" -type f -name samloader -print -quit)
+          chmod +x "$client"
+          "$client" download -m SM-A057F -r XXV -v 'A057FXXU9DYE5/A057FOLM9DYE5/A057FXXU9DYE5' -o "$RUNNER_TEMP/firmware.zip"
+          for tool in lpunpack simg2img; do
+            curl -fsSL -o "$RUNNER_TEMP/$tool" "https://raw.githubusercontent.com/ramabondanp/android_tools/46cd9bdc3f4a031fc611381eb6f8c560b88b8e8b/bin/$tool"
+            chmod +x "$RUNNER_TEMP/$tool"
+          done
+          test "$(git hash-object "$RUNNER_TEMP/lpunpack")" = c4b238123a41605363012ce8424c0bdbddd8e4c6
+          test "$(git hash-object "$RUNNER_TEMP/simg2img")" = 7c43bc54e86be93acad4b738cda5da49260d9d02
+          df -h "$RUNNER_TEMP"
+      - name: Extract super image without running firmware
+        shell: bash
+        run: |
+          set -euo pipefail
+          sha=$(sha256sum "$RUNNER_TEMP/firmware.zip" | cut -d' ' -f1)
+          test "$sha" = 85e2f56752ab0a8643a6484fb18819b6191dd578e9d97c81391beec91f8f9f2d
+          echo "::notice::A05s firmware archive SHA256: $sha (computed from download, not independent authentication)"
+          python3 scripts/extract_donor_super.py "$RUNNER_TEMP/firmware.zip" "$RUNNER_TEMP/super.img" --sha256 "$sha" --ap-prefix AP_A057FXXU9DYE5
+          rm "$RUNNER_TEMP/firmware.zip"
+          file "$RUNNER_TEMP/super.img"
+          magic=$(od -An -tx4 -N4 "$RUNNER_TEMP/super.img" | tr -d ' ')
+          if [ "$magic" = ed26ff3a ]; then
+            "$RUNNER_TEMP/simg2img" "$RUNNER_TEMP/super.img" "$RUNNER_TEMP/super.raw"
+            rm "$RUNNER_TEMP/super.img"
+            mv "$RUNNER_TEMP/super.raw" "$RUNNER_TEMP/super.img"
+          fi
+          df -h "$RUNNER_TEMP"
+      - name: Assemble trimmed throwaway system and product view
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/parts" "$RUNNER_TEMP/summary" "$RUNNER_TEMP/system-source" "$RUNNER_TEMP/product-source" "$RUNNER_TEMP/combined" "$RUNNER_TEMP/system-upper" "$RUNNER_TEMP/system-work" "$RUNNER_TEMP/product-upper" "$RUNNER_TEMP/product-work" "$RUNNER_TEMP/candidate"
+          trap 'sudo umount "$RUNNER_TEMP/candidate" 2>/dev/null || true; sudo umount "$RUNNER_TEMP/combined/product" 2>/dev/null || true; sudo umount "$RUNNER_TEMP/combined" 2>/dev/null || true; sudo umount "$RUNNER_TEMP/product-source" 2>/dev/null || true; sudo umount "$RUNNER_TEMP/system-source" 2>/dev/null || true' EXIT
+          for part in system product; do
+            "$RUNNER_TEMP/lpunpack" --partition="$part" "$RUNNER_TEMP/super.img" "$RUNNER_TEMP/parts"
+            sudo mount -o loop,ro,nosuid,nodev,noexec "$RUNNER_TEMP/parts/$part.img" "$RUNNER_TEMP/$part-source"
+          done
+          rm "$RUNNER_TEMP/super.img"
+          sudo mount -t overlay overlay -o "lowerdir=$RUNNER_TEMP/system-source,upperdir=$RUNNER_TEMP/system-upper,workdir=$RUNNER_TEMP/system-work" "$RUNNER_TEMP/combined"
+          test -d "$RUNNER_TEMP/combined/product" && test ! -L "$RUNNER_TEMP/combined/product"
+          test -z "$(sudo find "$RUNNER_TEMP/combined/product" -mindepth 1 -maxdepth 1 -print -quit)"
+          sudo mount -t overlay overlay -o "lowerdir=$RUNNER_TEMP/product-source,upperdir=$RUNNER_TEMP/product-upper,workdir=$RUNNER_TEMP/product-work" "$RUNNER_TEMP/combined/product"
+          test "$(findmnt -n -o FSTYPE -T "$RUNNER_TEMP/combined")" = overlay
+          test "$(findmnt -n -o FSTYPE -T "$RUNNER_TEMP/combined/product")" = overlay
+          original=$(sudo du -s -B1 "$RUNNER_TEMP/combined" | cut -f1)
+          # Experimental omissions only. No evidence these are dependency-free.
+          # Deletions operate on overlay views, never on original donor images.
+          for app in system/priv-app/AREmoji system/priv-app/OneDrive_Samsung_v3 product/app/YouTube product/app/Gmail2 product/app/Maps; do
+            path="$RUNNER_TEMP/combined/$app"
+            test -d "$path" && test ! -L "$path"
+            sudo rm -rf --one-file-system -- "$path"
+          done
+          remaining=$(sudo du -s -B1 "$RUNNER_TEMP/combined" | cut -f1)
+          echo "::notice::NON-FLASHABLE trimming experiment: before=$original after=$remaining saved=$((original-remaining)); no app removal is proven safe."
+          size=$(( ((remaining + remaining / 3 + 2147483648 + 4095) / 4096) * 4096 ))
+          truncate -s "$size" "$RUNNER_TEMP/prototype-system.img"
+          sudo mke2fs -q -F -t ext4 -b 4096 -m 0 -O '^64bit,^metadata_csum,^orphan_file' -d "$RUNNER_TEMP/combined" "$RUNNER_TEMP/prototype-system.img"
+          read -r seconds extra < <(python3 - "$RUNNER_TEMP/combined" <<'PYTIME'
+          import os, sys
+          seconds, nanos = divmod(os.stat(sys.argv[1]).st_mtime_ns, 1000000000)
+          if seconds < 0 or seconds > 0x7fffffff: raise SystemExit('unsupported timestamp')
+          print(seconds, nanos << 2)
+          PYTIME
+          )
+          sudo debugfs -w -R "set_inode_field <2> mtime @$seconds" "$RUNNER_TEMP/prototype-system.img"
+          sudo debugfs -w -R "set_inode_field <2> mtime_extra $extra" "$RUNNER_TEMP/prototype-system.img"
+          # Overlay copy-up gives changed parent directories fresh nanosecond
+          # times and may present a non-root root owner. Restore the actual
+          # merged-view fields; the full tree audit remains the final gate.
+          sudo python3 - "$RUNNER_TEMP/combined" "$RUNNER_TEMP/prototype-system.img" <<'PYFIX'
+          import os, subprocess, sys
+          root, image = sys.argv[1:]
+          for rel in ('product', 'product/app', 'system/app', 'system/priv-app'):
+              st=os.stat(os.path.join(root,rel),follow_symlinks=False)
+              seconds,nanos=divmod(st.st_mtime_ns,1000000000)
+              if not 0 <= seconds <= 0x7fffffff: raise SystemExit('unsupported timestamp')
+              for field,value in (('mtime','@'+str(seconds)),('mtime_extra',str(nanos<<2))):
+                  subprocess.run(['debugfs','-w','-R',f'set_inode_field "/{rel}" {field} {value}',image],check=True)
+          st=os.stat(root,follow_symlinks=False)
+          for field,value in (('uid',st.st_uid),('gid',st.st_gid)):
+              subprocess.run(['debugfs','-w','-R',f'set_inode_field <2> {field} {value}',image],check=True)
+          PYFIX
+          sudo e2fsck -fn "$RUNNER_TEMP/prototype-system.img"
+          sudo mount -o loop,ro,noload,nosuid,nodev,noexec "$RUNNER_TEMP/prototype-system.img" "$RUNNER_TEMP/candidate"
+          set +e
+          sudo python3 scripts/compare_fs_trees.py "$RUNNER_TEMP/combined" "$RUNNER_TEMP/candidate" --report "$RUNNER_TEMP/summary/tree-comparison.json"
+          status=$?
+          set -e
+          sudo umount "$RUNNER_TEMP/candidate"
+          printf '%s\n' "$status" > "$RUNNER_TEMP/summary/comparison-status.txt"
+          python3 - "$original" "$remaining" "$size" <<'PYREPORT'
+          import json, os, sys
+          from pathlib import Path
+          p=Path(os.environ['RUNNER_TEMP'])/'summary'
+          result={'status':'NON-FLASHABLE', 'before_allocated':int(sys.argv[1]),'after_allocated':int(sys.argv[2]),'prototype_bytes':int(sys.argv[3]), 'removed':['system/priv-app/AREmoji','system/priv-app/OneDrive_Samsung_v3','product/app/YouTube','product/app/Gmail2','product/app/Maps'], 'warning':'Experimental omissions; dependency, functionality, target capacity and bootability NOT verified.'}
+          (p/'trim-report.json').write_text(json.dumps(result,indent=2)+'\n')
+          PYREPORT
+          test "$status" -le 1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: a05s-trim-prototype-report
+          path: ${{ runner.temp }}/summary/*
+          if-no-files-found: error
+          retention-days: 14
+      - name: Fail on tree mismatch
+        run: test "$(cat "$RUNNER_TEMP/summary/comparison-status.txt")" = 0

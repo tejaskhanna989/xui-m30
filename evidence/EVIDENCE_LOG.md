@@ -627,3 +627,11 @@ hypotheses are separated explicitly. No claim of functionality without a test.
   and no A05s firmware, boot or vendor may be flashed to M30. Added a follow-up
   app and ELF-name inventory against the saved prior vendor-dependency leads;
   no total linker verdict is possible from those leads. Result pending.
+- [A05s inventory](https://github.com/tejaskhanna989/xui-m30/actions/runs/47765190294)
+  indexed 707 regular 32-bit and 1,122 regular 64-bit system library names.
+  Of the 152 names missing in the old limited A55 scan, 92 name/class pairs
+  appear in this A05s limited system/product/runtime-APEX index. This is only a
+  subset comparison, not a total dependency count or linker test. App scanning
+  encountered 64 system and one product APK badging errors. Added a disposable
+  A05s trimming experiment using five existing, selected app directories;
+  removal safety, policy, target capacity and bootability remain unproven.
