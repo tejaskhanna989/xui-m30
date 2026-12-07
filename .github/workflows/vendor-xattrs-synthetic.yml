@@ -1,0 +1,55 @@
+name: Test real TreeUI metadata plan on synthetic files
+on:
+  push:
+    paths: ['.github/workflows/vendor-xattrs-synthetic.yml', 'scripts/experimental_vendor_xattrs.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: m30-hardware-staging-report
+          run-id: 47675101151
+          github-token: ${{ github.token }}
+          path: report
+      - name: Recreate empty placeholder paths, no firmware content
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          import sys
+          sys.path.insert(0,'scripts')
+          from stage_treeui import safe_relative
+          data=json.loads(Path('report/METADATA_PLAN.json').read_text())
+          root=Path('synthetic'); root.mkdir()
+          for rel,entry in sorted(data['plan'].items(),key=lambda x:(x[0].count('/'),x[0])):
+              path=root.joinpath(*safe_relative(rel).parts)
+              if entry['type']=='directory': path.mkdir(parents=True,exist_ok=True)
+              elif entry['type']=='file':
+                  path.parent.mkdir(parents=True,exist_ok=True)
+                  path.touch(exist_ok=False)
+              elif entry['type']!='symlink': raise ValueError('invalid type')
+          PY
+      - name: Write and verify planned xattrs on synthetic ext4
+        run: |
+          set -euo pipefail
+          truncate -s 64M synthetic.img
+          sudo mke2fs -q -F -t ext4 -b 4096 -m 0 -d synthetic synthetic.img
+          python3 scripts/experimental_vendor_xattrs.py synthetic.img report/METADATA_PLAN.json report/xattrs.json
+          sudo e2fsck -fn synthetic.img
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          d=json.loads(Path('report/xattrs.json').read_text())
+          print('::notice::SYNTHETIC FILES ONLY; xattr result '+str(d['counts']))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: synthetic-vendor-xattrs-report
+          path: report/xattrs.json
+          retention-days: 14

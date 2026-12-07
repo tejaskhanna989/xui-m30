@@ -559,3 +559,9 @@ hypotheses are separated explicitly. No claim of functionality without a test.
   directories; symlinks and uncovered paths remain unresolved. This does not
   model installer control flow, validate policy, or authorize flashing. Local
   synthetic ext4 tests pass; GitHub test on the real TreeUI staging is pending.
+- Real TreeUI xattr experiment could not start: the Google Drive host reported
+  a download-view quota restriction in [run](https://github.com/tejaskhanna989/xui-m30/actions/runs/47757061259).
+  This is not an xattr validation failure. As a fallback, added a GitHub workflow
+  to recreate empty placeholder paths from the existing metadata-plan artifact
+  and test xattr encoding/readback on a synthetic ext4 image; no TreeUI firmware
+  file content or flashable image is produced. Result pending.
