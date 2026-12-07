@@ -573,3 +573,9 @@ hypotheses are separated explicitly. No claim of functionality without a test.
   Added the xattr step to the disposable A16/TreeUI build; a real build cannot
   currently complete while the TreeUI download is quota-blocked. No flashable
   artifact or device operation.
+- [Updated component build](https://github.com/tejaskhanna989/xui-m30/actions/runs/47757202078)
+  failed during TreeUI staging, before executing the new xattr step. The log is
+  not accessible from this sandbox, so the immediate failure cause was not
+  independently observed in that run; a separate download diagnostic reported
+  Drive quota exhaustion. Thus the actual combined build with labels remains
+  untested. No device touched and no flashable ROM produced.

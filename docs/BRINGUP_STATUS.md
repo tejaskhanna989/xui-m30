@@ -221,3 +221,17 @@ copied into the temporary filesystem. Symlinks, capabilities and SELinux labels
 remain unapplied, five paths are uncovered, and installer conditionals are not
 modeled. Its passing copy audit does not prove the plan or a device boot. The
 result remains **not flashable** and was discarded.
+
+### Experimental vendor labels
+
+An [ext4 xattr test](https://github.com/tejaskhanna989/xui-m30/actions/runs/47757137683)
+used the real metadata plan with **empty synthetic files**, not vendor firmware.
+It wrote and read back 1,033 planned SELinux labels; 186 symlinks were skipped,
+1,033 zero capability entries were skipped, and five paths were uncovered.
+This checks encoding, not whether the labels are correct or compatible with the
+Android 15 policy. The xattr step was added to the disposable port-component
+workflow, but its [latest run](https://github.com/tejaskhanna989/xui-m30/actions/runs/47757202078)
+failed at TreeUI staging before it could exercise the new step. A separate
+[download diagnostic](https://github.com/tejaskhanna989/xui-m30/actions/runs/47757061259)
+reported the TreeUI Drive file's download quota was exceeded. The earlier build
+without this new xattr step succeeded as a copy experiment only.
