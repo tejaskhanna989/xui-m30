@@ -247,3 +247,14 @@ reference interpretation, and **none of the removals has been validated as safe
 for boot or app functionality**. No image was retained or made flashable.
 The [APK inventory](https://github.com/tejaskhanna989/xui-m30/actions/runs/47757891368)
 is incomplete (72 system APK badging errors) and is not a removal allowlist.
+
+### A05s One UI 7 candidate
+
+The [A05s prototype](https://github.com/tejaskhanna989/xui-m30/actions/runs/47764481517)
+combined system/product in a temporary ext4 image with a passing copy audit.
+Its source allocated 5,956,665,344 bytes. A [five-app omission experiment](https://github.com/tejaskhanna989/xui-m30/actions/runs/47765740363)
+reduced this to 5,391,941,632 bytes, still above the roughly 3.99 GB reference
+SYSTEM interpretation. It is not established that those apps can safely be
+removed. A05s is a Qualcomm donor, so platform and vendor compatibility cannot
+be assumed; no A05s boot/vendor/modem is appropriate to flash on M30. No tested
+or flashable ROM was produced.

@@ -635,3 +635,9 @@ hypotheses are separated explicitly. No claim of functionality without a test.
   encountered 64 system and one product APK badging errors. Added a disposable
   A05s trimming experiment using five existing, selected app directories;
   removal safety, policy, target capacity and bootability remain unproven.
+- [A05s trimming prototype](https://github.com/tejaskhanna989/xui-m30/actions/runs/47765740363)
+  omitted five selected app directories only in disposable overlays and passed
+  the tree-copy audit. Allocated source changed from 5,956,665,344 to
+  5,391,941,632 bytes (saved 564,723,712), still above the hypothetical
+  3,992,977,408-byte stock SYSTEM size. Removal safety and compatibility were
+  not established. Image discarded; no flashable ROM or device operation.
